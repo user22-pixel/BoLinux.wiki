@@ -11,7 +11,7 @@ arquivos comuns.
  Firmware (SeaBIOS)
         │
         ▼
- SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.4.2026"
+ SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.5.2026"
         │                 lê /inicio/vmlinuz
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -20,7 +20,7 @@ arquivos comuns.
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.1 Build 0.4.2026"
+        │  exibe "BoLinux v0.1 Build 0.5.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -36,7 +36,7 @@ arquivos comuns.
   Puppy, por exemplo, monta imagens com as opções `uid=`/`gid=`, aceitas
   pelo FAT mas rejeitadas por ext2/ext4/btrfs.
 - O menu (`menu.c32`) exibe o título `BoLinux` e uma única entrada
-  visível: `BoLinux v0.1 Build 0.4.2026`.
+  visível: `BoLinux v0.1 Build 0.5.2026`.
 - A entrada visível é apenas informativa e desabilitada (`MENU DISABLE`):
   apertar Enter (ou qualquer outra tecla) não inicia nada - sem prompt,
   sem senha e sem redesenhar a tela.
@@ -146,17 +146,24 @@ implementado em `sistema/sergra/sergra.c`:
 - a área gráfica é posicionada depois dos primeiros 256 KB da memória de
   vídeo (`Y_OFFSET`), onde ficam o texto e as fontes do console - assim o
   console de texto nunca é apagado;
-- pinta a tela de preto e espera a tecla Alt Gr;
+- pinta a tela de preto e desenha uma bolinha branca (círculo preenchido
+  de raio 5) que segue o mouse, começando no centro da tela;
+- o mouse é o PS/2 do QEMU: o driver do kernel cuida do hardware e o
+  `sergra` lê os pacotes de 3 bytes em `/dis/input/mice` (`mousedev`),
+  oferecido pelo `CONFIG_INPUT_MOUSEDEV` do fragmento do kernel; o laço
+  usa `select()` para atender teclado e mouse ao mesmo tempo;
+- espera a tecla Alt Gr;
 - na saída, desliga o VBE e restaura todos os registradores do
   controlador VGA (sequenciador, CRTC, gráfico e atributos), salvos antes
   de entrar no modo gráfico, devolvendo o console de texto intacto;
-- a tecla Alt Gr é lida como código bruto 100 (`KEY_RIGHTALT`), com o
-  teclado em `K_MEDIUMRAW` e o terminal em modo bruto;
+- a tecla Alt Gr é lida no modo bruto: pelo código 100 (`KEY_RIGHTALT`)
+  ou pela sequência de scancodes `E0 38` do teclado em `K_MEDIUMRAW`,
+  com o terminal em modo bruto;
 - depende de `/dev/mem` (mapa da memória de vídeo) e das permissões de
   porta de I/O (`CONFIG_X86_IOPL_IOPERM`);
 - o modo gráfico fica em `/bib/libgrafica.bib` e o tratamento do
-  terminal em `/bib/libterminal.bib`; o `sergra` cuida do teclado e do
-  fluxo principal.
+  terminal em `/bib/libterminal.bib`; o `sergra` cuida do teclado, do
+  mouse e do fluxo principal.
 
 ### Instalador: `boinstall`
 

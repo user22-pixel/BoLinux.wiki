@@ -16,14 +16,14 @@ BoLinux/
 │
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/               Fontes das bibliotecas do sistema (.bib)
-│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.1 Build 0.4.2026
+│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.1 Build 0.5.2026
 │   │   ├── terminal.h/.c         libterminal: modo bruto e leitura de teclas
 │   │   ├── grafica.h/.c          libgrafica: modo gráfico VGA/Bochs VBE
 │   │   └── disco.h/.c            libdisco: discos, MBR e partições
 │   ├── init/
 │   │   └── init.c                Processo init (PID 1)
 │   ├── sergra/
-│   │   └── sergra.c              Servidor gráfico (tela preta; sai com Alt Gr)
+│   │   └── sergra.c              Servidor gráfico (bolinha do mouse; sai com Alt Gr)
 │   ├── boinstall/
 │   │   ├── boinstall.c           Instalador no disco (menus e fluxo)
 │   │   ├── menu.c / menu.h       Interface de terminal (menus, avisos, progresso)

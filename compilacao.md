@@ -52,6 +52,8 @@ O fragmento habilita apenas o essencial:
 - ACPI (desligar/reiniciar) e PCI;
 - `CONFIG_DEVMEM` (sem `STRICT_DEVMEM`) e `CONFIG_X86_IOPL_IOPERM`, usados
   pelo `sergra` para acessar a memória de vídeo e as portas do VGA;
+- `CONFIG_MOUSE_PS2` + `CONFIG_INPUT_MOUSEDEV`: o mouse PS/2 do QEMU,
+  entregue ao `sergra` em `/dev/input/mice`;
 - chamadas de sistema usadas pela libc (futex, epoll, signalfd etc.);
 - identidade `CONFIG_LOCALVERSION="-BoLinux"` e hostname `BoLinux`.
 
