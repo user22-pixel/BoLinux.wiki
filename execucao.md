@@ -93,7 +93,7 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.1 Build 0.5.2026
+BoLinux v0.1 Build 0.6.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#
@@ -107,7 +107,8 @@ Digite `ajuda` para ver os comandos:
 | `limpar` | Limpa a tela e reexibe a identificação. |
 | `desligar` | Desliga o sistema. |
 | `reiniciar` | Reinicia o sistema. |
-| `sergra` | Abre o servidor gráfico: tela preta com uma bolinha branca que segue o mouse, em modo gráfico 1366×768 (o QEMU alinha para 1360×768). Saia apertando Alt Gr. |
+| `sergra -bolsh` | Abre a janela gráfica com o `bolsh` dentro, em modo gráfico 1366×768 (o QEMU alinha para 1360×768). A janela pode ser movida arrastando a barra de título e redimensionada arrastando o canto inferior direito. O X da barra de título (ou o comando `sair`, ou Alt Gr) fecha a janela e volta ao texto. |
+| `sair` | Sai da janela do `sergra -bolsh`. Só existe dentro dela. |
 | `boinstall` | Instala o BoLinux em um disco: particiona, copia o sistema e deixa o disco inicializável (menus de terminal). |
 
 Os demais comandos (`listar`, `ler`, `cd`, `memoria` etc.) serão

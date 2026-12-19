@@ -11,7 +11,7 @@ arquivos comuns.
  Firmware (SeaBIOS)
         │
         ▼
- SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.5.2026"
+ SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.6.2026"
         │                 lê /inicio/vmlinuz
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -20,7 +20,7 @@ arquivos comuns.
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.1 Build 0.5.2026"
+        │  exibe "BoLinux v0.1 Build 0.6.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -36,7 +36,7 @@ arquivos comuns.
   Puppy, por exemplo, monta imagens com as opções `uid=`/`gid=`, aceitas
   pelo FAT mas rejeitadas por ext2/ext4/btrfs.
 - O menu (`menu.c32`) exibe o título `BoLinux` e uma única entrada
-  visível: `BoLinux v0.1 Build 0.5.2026`.
+  visível: `BoLinux v0.1 Build 0.6.2026`.
 - A entrada visível é apenas informativa e desabilitada (`MENU DISABLE`):
   apertar Enter (ou qualquer outra tecla) não inicia nada - sem prompt,
   sem senha e sem redesenhar a tela.
@@ -135,9 +135,17 @@ sistema (`read`, `write`, `fork`, `execve`, `waitpid`...).
 
 ### Servidor gráfico: `sergra`
 
-O comando `sergra` do `bolsh` (`comandos/sergra.c`) apenas inicia o
-programa separado `/programas/sergra` (`fork` + `exec` + `waitpid`),
-implementado em `sistema/sergra/sergra.c`:
+O comando `sergra` do `bolsh` (`comandos/sergra.c`) inicia o programa
+separado `/programas/sergra` (`fork` + `exec` + `waitpid`) e só aceita a
+forma `sergra -bolsh`; sem o argumento ele mostra o uso. Dentro da própria
+janela o comando deixa de existir: o `sergra` define `SERGRA_ATIVO` no
+ambiente do `bolsh` da janela, o comando recusa abrir outro e o `ajuda`
+nem o lista. O contrário vale para o comando `sair`: ele só existe dentro
+da janela, onde pede ao `sergra` (processo pai) que encerre - o `sergra`
+trata o sinal, fecha o pty e restaura o console de texto.
+
+O programa é implementado em `sistema/sergra/` (`sergra.c`, `emulador.c`
+e `fonte.c`):
 
 - sai do modo texto e liga o modo gráfico pelo Bochs VBE (interface
   programável da placa VGA do QEMU), em 1366×768×32;
@@ -146,24 +154,52 @@ implementado em `sistema/sergra/sergra.c`:
 - a área gráfica é posicionada depois dos primeiros 256 KB da memória de
   vídeo (`Y_OFFSET`), onde ficam o texto e as fontes do console - assim o
   console de texto nunca é apagado;
-- pinta a tela de preto e desenha uma bolinha branca (círculo preenchido
-  de raio 5) que segue o mouse, começando no centro da tela;
+- desenha uma janela (moldura, barra de título com botão de fechar X e
+  área de texto) com o `bolsh` rodando dentro, em um pseudo-terminal
+  (pty): o `sergra` abre `/dis/ptmx`, o init monta o devpts em `/dis/pts`
+  e a escrava é aberta por `TIOCGPTPEER`; o `bolsh` é iniciado com
+  `setsid` + `TIOCSCTTY`, como em um terminal de verdade (eco, backspace,
+  Ctrl+C, setas);
+- a janela é o módulo comum `janela.c`, reutilizável por futuros programas
+  gráficos: o dono informa título, conteúdo (callback de desenho) e o que
+  fazer ao fechar. O botão X da janela do bolsh encerra o servidor gráfico
+  e volta ao console de texto;
+- a saída do `bolsh` é interpretada por um emulador de terminal
+  (`emulador.c`: grade com histórico, rolagem, `\n`, `\r`, `\b`, `\t` e
+  sequências `ESC [ ...` de posicionamento e apagamento); o texto é
+  UTF-8 (o console do BoLinux é UTF-8), então o emulador decodifica os
+  code points Unicode - inclusive quando um caractere chega dividido
+  entre duas leituras - e o `sergra` converte cada code point no glifo da
+  fonte pela tabela do próprio console (`GIO_UNIMAP`), desenhado com a
+  fonte 8x16 (`fonte.c`, obtida por `KDFONTOP`, com leitura do plano 2 da
+  memória VGA como reserva);
+- o teclado chega no modo `K_MEDIUMRAW` (keycodes do kernel, com o bit
+  `0x80` no soltar), é traduzido para ASCII e sequências de terminal
+  (teclado US, com Shift, Caps Lock, Ctrl e setas) e escrito no pty;
+- a janela é desenhada de forma incremental: cada célula de texto é
+  redesenhada apenas quando muda, as margens em volta da grade são
+  limpas em vez da área interna inteira e, ao mover/redimensionar, só as
+  sobras da área antiga são apagadas e o redesenho é agrupado por lote de
+  pacotes do mouse - nada pisca;
+- a janela pode ser movida arrastando a barra de título e redimensionada
+  arrastando a alça do canto inferior direito; ao redimensionar, o
+  emulador e o tamanho do pty (`TIOCSWINSZ`) acompanham;
 - o mouse é o PS/2 do QEMU: o driver do kernel cuida do hardware e o
   `sergra` lê os pacotes de 3 bytes em `/dis/input/mice` (`mousedev`),
   oferecido pelo `CONFIG_INPUT_MOUSEDEV` do fragmento do kernel; o laço
-  usa `select()` para atender teclado e mouse ao mesmo tempo;
+  usa `select()` para atender teclado, mouse e pty ao mesmo tempo;
 - espera a tecla Alt Gr;
-- na saída, desliga o VBE e restaura todos os registradores do
-  controlador VGA (sequenciador, CRTC, gráfico e atributos), salvos antes
-  de entrar no modo gráfico, devolvendo o console de texto intacto;
-- a tecla Alt Gr é lida no modo bruto: pelo código 100 (`KEY_RIGHTALT`)
-  ou pela sequência de scancodes `E0 38` do teclado em `K_MEDIUMRAW`,
-  com o terminal em modo bruto;
+- na saída, encerra o `bolsh` da janela, desliga o VBE e restaura todos os
+  registradores do controlador VGA (sequenciador, CRTC, gráfico e
+  atributos), salvos antes de entrar no modo gráfico, devolvendo o console
+  de texto intacto;
+- a tecla Alt Gr é lida no modo bruto pelo keycode `KEY_RIGHTALT` (100;
+  a sequência AT `E0 38` também é aceita), com o terminal em modo bruto;
 - depende de `/dev/mem` (mapa da memória de vídeo) e das permissões de
   porta de I/O (`CONFIG_X86_IOPL_IOPERM`);
 - o modo gráfico fica em `/bib/libgrafica.bib` e o tratamento do
   terminal em `/bib/libterminal.bib`; o `sergra` cuida do teclado, do
-  mouse e do fluxo principal.
+  mouse, da janela e do pty.
 
 ### Instalador: `boinstall`
 

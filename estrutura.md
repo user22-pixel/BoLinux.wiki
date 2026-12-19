@@ -16,14 +16,17 @@ BoLinux/
 │
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/               Fontes das bibliotecas do sistema (.bib)
-│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.1 Build 0.5.2026
+│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.1 Build 0.6.2026
 │   │   ├── terminal.h/.c         libterminal: modo bruto e leitura de teclas
 │   │   ├── grafica.h/.c          libgrafica: modo gráfico VGA/Bochs VBE
 │   │   └── disco.h/.c            libdisco: discos, MBR e partições
 │   ├── init/
 │   │   └── init.c                Processo init (PID 1)
 │   ├── sergra/
-│   │   └── sergra.c              Servidor gráfico (bolinha do mouse; sai com Alt Gr)
+│   │   ├── sergra.c              Servidor gráfico (terminal do bolsh, mouse, teclado, pty)
+│   │   ├── janela.c / janela.h   Janela comum: moldura, título, X, mover e redimensionar
+│   │   ├── emulador.c / emulador.h   Tela de texto da janela (UTF-8 e sequências ANSI)
+│   │   └── fonte.c / fonte.h     Fonte 8x16 do console desenhada na janela
 │   ├── boinstall/
 │   │   ├── boinstall.c           Instalador no disco (menus e fluxo)
 │   │   ├── menu.c / menu.h       Interface de terminal (menus, avisos, progresso)
@@ -37,7 +40,8 @@ BoLinux/
 │           ├── limpar.c          limpar
 │           ├── desligar.c        desligar
 │           ├── reiniciar.c       reiniciar
-│           ├── sergra.c          sergra (executa /programas/sergra)
+│           ├── sergra.c          sergra (executa /programas/sergra -bolsh)
+│           ├── sair.c            sair (encerra a janela do sergra; só dentro dela)
 │           └── boinstall.c       boinstall (executa /programas/boinstall)
 │
 ├── raiz/                         Conteúdo do sistema raiz
@@ -74,7 +78,7 @@ o `BoLinux.img`. O kernel monta a própria imagem FAT como raiz e executa
 ├── iniciar                  PID 1 (ELF dinâmico, init=/iniciar)
 ├── programas/
 │   ├── bolsh                shell interativo (ELF dinâmico)
-│   ├── sergra               servidor gráfico (ELF dinâmico)
+│   ├── sergra               servidor gráfico com janela (ELF dinâmico)
 │   └── boinstall            instalador no disco (ELF dinâmico)
 ├── bib/
 │   ├── carregador.bib       carregador dinâmico (ld.so)
