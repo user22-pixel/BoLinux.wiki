@@ -15,8 +15,11 @@ BoLinux/
 │   └── bolinux.fragmento         Configuração mínima do kernel BoLinux
 │
 ├── sistema/                      Código-fonte do sistema BoLinux
-│   ├── biblioteca/
-│   │   └── versao.h              Identidade central: BoLinux v0.1 Build 0.3.2026
+│   ├── biblioteca/               Fontes das bibliotecas do sistema (.bib)
+│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.1 Build 0.4.2026
+│   │   ├── terminal.h/.c         libterminal: modo bruto e leitura de teclas
+│   │   ├── grafica.h/.c          libgrafica: modo gráfico VGA/Bochs VBE
+│   │   └── disco.h/.c            libdisco: discos, MBR e partições
 │   ├── init/
 │   │   └── init.c                Processo init (PID 1)
 │   ├── sergra/
@@ -24,7 +27,6 @@ BoLinux/
 │   ├── boinstall/
 │   │   ├── boinstall.c           Instalador no disco (menus e fluxo)
 │   │   ├── menu.c / menu.h       Interface de terminal (menus, avisos, progresso)
-│   │   ├── disco.c / disco.h     Discos, MBR e tabela de partições
 │   │   └── instalar.c / instalar.h  Cópia do sistema e ajuste da inicialização
 │   └── bolsh/
 │       ├── bolsh.c               Shell interativo (laço principal)
@@ -56,6 +58,7 @@ BoLinux/
 ├── linux-7.3.9/                  Kernel Linux existente (não modificado)
 └── build/                        Artefatos intermediários (gerado)
     ├── kernel/                   Build out-of-tree do kernel
+    ├── bibliotecas/              Biblioteca do sistema (libbo.bib)
     ├── arvore/                   Sistema raiz em forma natural (copiado para a imagem)
     └── montagem/                 Ponto de montagem temporário
 ```
@@ -68,11 +71,19 @@ o `BoLinux.img`. O kernel monta a própria imagem FAT como raiz e executa
 
 ```
 /                            raiz do BoLinux (FAT, disco rígido virtual)
-├── iniciar                  PID 1 (ELF estático, init=/iniciar)
+├── iniciar                  PID 1 (ELF dinâmico, init=/iniciar)
 ├── programas/
-│   ├── bolsh                shell interativo (ELF estático)
-│   ├── sergra               servidor gráfico (ELF estático)
-│   └── boinstall            instalador no disco (ELF estático)
+│   ├── bolsh                shell interativo (ELF dinâmico)
+│   ├── sergra               servidor gráfico (ELF dinâmico)
+│   └── boinstall            instalador no disco (ELF dinâmico)
+├── bib/
+│   ├── carregador.bib       carregador dinâmico (ld.so)
+│   ├── libc.so.6            biblioteca C (upstream, mantém o nome)
+│   ├── libbo.bib            identidade da distribuição
+│   ├── libterminal.bib      terminal e teclado
+│   ├── libgrafica.bib       modo gráfico VGA/Bochs VBE
+│   ├── libdisco.bib         discos, MBR e partições
+│   └── libbolsh.bib         tabela e comandos do shell
 ├── configuracoes/
 │   └── usuarios             super:0:0:Administrador do BoLinux
 ├── inicio/
@@ -91,8 +102,9 @@ initramfs: o sistema raiz é o próprio conteúdo da imagem.
 | Arquivo | Tamanho aproximado | Descrição |
 | --- | --- | --- |
 | `build/kernel/arch/x86/boot/bzImage` | 1,7 MB | Kernel comprimido com a configuração BoLinux (sem initramfs). |
+| `build/bibliotecas/lib*.bib` | ~80 KB | Bibliotecas do sistema (extensão própria `.bib`), copiadas para `/bib` na imagem. |
 | `build/gerado/mbr_bin.h` | ~4 KB | Código MBR do SYSLINUX embutido no `boinstall` (gerado na compilação). |
-| `BoLinux.img` | ~6 MB | Imagem FAT com o sistema raiz completo, SYSLINUX e o kernel. |
+| `BoLinux.img` | ~7 MB | Imagem FAT com o sistema raiz completo, SYSLINUX e o kernel. |
 
 ## O que é fonte e o que é gerado
 

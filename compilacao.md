@@ -19,10 +19,15 @@ O `compilar.sh` executa as seguintes etapas:
 1. **Verificação de dependências** - confere as ferramentas, a pasta do
    kernel e o acesso root.
 2. **Montagem do sistema raiz** - cria `build/arvore/` em forma natural
-   (`iniciar`, `programas/bolsh`, `configuracoes/usuarios`, `dev/`) e
-   compila estaticamente com `gcc -static`: `iniciar`, `bolsh`, `sergra`
-   e `boinstall`. Antes, o código MBR do SYSLINUX é convertido em
-   `build/gerado/mbr_bin.h` e embutido no `boinstall`.
+   (`iniciar`, `programas/bolsh`, `bib/lib*.bib`, `configuracoes/usuarios`,
+   `dev/`) e compila `iniciar`, `bolsh`, `sergra` e `boinstall` com ligação
+   dinâmica (carregador `/bib/carregador.bib`, `rpath /bib`). As
+   bibliotecas do sistema (`sistema/biblioteca/` e módulos do `bolsh`) são
+   compiladas como objetos compartilhados em `build/bibliotecas/lib*.bib`
+   (extensão própria `.bib`), copiadas para `/bib` na imagem junto do
+   carregador (`carregador.bib`) e da `libc.so.6`. Antes, o código MBR do
+   SYSLINUX é convertido em `build/gerado/mbr_bin.h` e embutido no
+   `boinstall`/`libdisco`.
 3. **Compilação do kernel** - configura e compila `linux-7.3.9/` fora da
    árvore, com saída em `build/kernel/`.
 4. **Geração da imagem** - cria a imagem FAT com o tamanho real do conteúdo (montável

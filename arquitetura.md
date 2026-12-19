@@ -11,7 +11,7 @@ arquivos comuns.
  Firmware (SeaBIOS)
         │
         ▼
- SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.3.2026"
+ SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.4.2026"
         │                 lê /inicio/vmlinuz
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -20,7 +20,7 @@ arquivos comuns.
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.1 Build 0.3.2026"
+        │  exibe "BoLinux v0.1 Build 0.4.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -36,7 +36,7 @@ arquivos comuns.
   Puppy, por exemplo, monta imagens com as opções `uid=`/`gid=`, aceitas
   pelo FAT mas rejeitadas por ext2/ext4/btrfs.
 - O menu (`menu.c32`) exibe o título `BoLinux` e uma única entrada
-  visível: `BoLinux v0.1 Build 0.3.2026`.
+  visível: `BoLinux v0.1 Build 0.4.2026`.
 - A entrada visível é apenas informativa e desabilitada (`MENU DISABLE`):
   apertar Enter (ou qualquer outra tecla) não inicia nada - sem prompt,
   sem senha e sem redesenhar a tela.
@@ -77,6 +77,13 @@ arquivos comuns.
   /programas/bolsh
   /programas/sergra
   /programas/boinstall
+  /bib/carregador.bib
+  /bib/libc.so.6
+  /bib/libbo.bib
+  /bib/libterminal.bib
+  /bib/libgrafica.bib
+  /bib/libdisco.bib
+  /bib/libbolsh.bib
   /configuracoes/usuarios
   /inicio/vmlinuz
   ```
@@ -99,14 +106,32 @@ Implementado em `sistema/init/init.c` e executado com `init=/iniciar`:
 
 ### Shell: `bolsh`
 
-Implementado em `sistema/bolsh/`:
+Implementado em `sistema/bolsh/` e executado em espaço de usuário,
+totalmente separado do kernel: o init o inicia pela chamada de sistema
+`execve` e toda a comunicação com o kernel acontece por chamadas de
+sistema (`read`, `write`, `fork`, `execve`, `waitpid`...).
 
 - laço de leitura de linha com prompt `BoLinux:<diretório>#`;
 - limpa a tela ao iniciar e reexibe a identificação da distribuição;
 - 6 comandos internos (`ajuda`, `limpar`, `desligar`, `reiniciar`,
   `sergra`, `boinstall`), cada um em seu próprio arquivo em `comandos/`;
 - apenas nomes em português, sem atalhos em inglês;
+- a tabela e os comandos internos ficam em `/bib/libbolsh.bib`;
 - não há pipes, redirecionamento nem expansão de variáveis nesta versão.
+
+### Biblioteca do sistema: `/bib`
+
+- `libbo.bib`: identidade da distribuição (`versao.c`).
+- `libterminal.bib`: modo bruto e leitura de teclas (usada pelo
+  `boinstall` e pelo `sergra`).
+- `libgrafica.bib`: modo gráfico VGA/Bochs VBE (usada pelo `sergra`).
+- `libdisco.bib`: discos, MBR e partições (usada pelo `boinstall` e pelo
+  comando `boinstall` do shell).
+- `libbolsh.bib`: tabela e comandos internos do shell.
+- A extensão `.bib` é própria do BoLinux (biblioteca).
+- Os programas são ligados dinamicamente: o carregador `/bib/carregador.bib`
+  carrega as bibliotecas `.bib` em tempo de execução (a `libc.so.6` é a
+  biblioteca C do upstream e mantém o nome original).
 
 ### Servidor gráfico: `sergra`
 
@@ -128,7 +153,10 @@ implementado em `sistema/sergra/sergra.c`:
 - a tecla Alt Gr é lida como código bruto 100 (`KEY_RIGHTALT`), com o
   teclado em `K_MEDIUMRAW` e o terminal em modo bruto;
 - depende de `/dev/mem` (mapa da memória de vídeo) e das permissões de
-  porta de I/O (`CONFIG_X86_IOPL_IOPERM`).
+  porta de I/O (`CONFIG_X86_IOPL_IOPERM`);
+- o modo gráfico fica em `/bib/libgrafica.bib` e o tratamento do
+  terminal em `/bib/libterminal.bib`; o `sergra` cuida do teclado e do
+  fluxo principal.
 
 ### Instalador: `boinstall`
 
@@ -154,7 +182,9 @@ programa separado `/programas/boinstall`, implementado em
 - só funciona no sistema ao vivo (`BoLinux.img`): quando a raiz está em
   uma partição (sistema já instalado), o comando e o programa se recusam
   a abrir;
-- `--automatico <disco>` instala sem menus (usado nos testes no QEMU).
+- `--automatico <disco>` instala sem menus (usado nos testes no QEMU);
+- usa `/bib/libdisco.bib` (discos, MBR, partições) e
+  `/bib/libterminal.bib` (modo bruto e teclas).
 
 ## Decisões de projeto
 
@@ -165,7 +195,9 @@ programa separado `/programas/boinstall`, implementado em
 | Nomes em português no sistema (`/iniciar`, `/programas`, `/configuracoes`, `/dis`, `/info`) | Identidade própria; o `/dev` vazio permanece na imagem só porque o kernel o exige no boot. |
 | SYSLINUX em vez de bootloader próprio | Simples, maduro, BIOS-compatível e nativo em FAT. |
 | Kernel sem módulos | Menos partes móveis; tudo embutido. |
-| Programas estáticos | Não exigem bibliotecas compartilhadas no sistema raiz. |
+| Programas dinâmicos com bibliotecas próprias `.bib` | O carregador e as bibliotecas ficam em `/bib`; a extensão `.bib` identifica as bibliotecas do BoLinux e permite trocá-las sem recompilar os programas. |
+| Bibliotecas com extensão própria `.bib` em `/bib` | Identidade própria do sistema; a biblioteca fica armazenada na imagem, além de ser ligada aos programas. |
+| Shell separado do kernel, em espaço de usuário | O kernel não contém shell; o `bolsh` é um processo ELF comum, iniciado por `execve` e limitado às chamadas de sistema. |
 | Shell próprio em vez de BusyBox | Modularidade didática, cada comando em um arquivo, tudo em português. |
 | Servidor gráfico direto no Bochs VBE | Programa separado do shell; mantém o kernel mínimo (sem DRM/fbdev) e o console de texto continua sendo o vgacon. |
 | Instalação clonando o sistema em execução | Mantém o SYSLINUX e o layout da imagem intactos, sem reinstalar o bootloader no disco. |
@@ -188,7 +220,8 @@ inglês:
 - Sem rede ou gerenciador de pacotes.
 - Sem login/multiusuário: o usuário `super` entra direto no shell.
 - Sem pipes, redirecionamento ou variáveis de ambiente no shell.
-- Sem bibliotecas dinâmicas no sistema raiz.
+- As bibliotecas usam o formato ELF do glibc: o carregador e a
+  `libc.so.6` ficam em `/bib` junto das bibliotecas `.bib`.
 - Sem interface gráfica (apenas consoles de texto).
 - A raiz é FAT: não há permissões Unix, links simbólicos nem nós de
   dispositivo no disco (o `/dis` é devtmpfs em memória).

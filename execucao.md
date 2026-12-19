@@ -76,8 +76,9 @@ sudo umount /mnt/BoLinux
 
 No Puppy, abrir a imagem pelo gerenciador de arquivos monta o conteúdo em
 `/media/...` (via udevil) e mostra o sistema inteiro: `/iniciar`,
-`/programas/bolsh`, `/configuracoes/usuarios`, `/inicio/vmlinuz` etc.
-Alterações feitas nos arquivos da imagem valem para o próximo boot.
+`/programas/bolsh`, `/bib` (bibliotecas `.bib` e carregador),
+`/configuracoes/usuarios`, `/inicio/vmlinuz` etc. Alterações feitas nos
+arquivos da imagem valem para o próximo boot.
 
 O FAT foi escolhido justamente porque aceita as opções `uid=`/`gid=`
 que o udevil do Puppy passa ao montar imagens - sistemas de arquivos
@@ -92,7 +93,7 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.1 Build 0.3.2026
+BoLinux v0.1 Build 0.4.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#

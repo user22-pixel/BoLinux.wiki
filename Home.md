@@ -1,7 +1,9 @@
 Welcome to the BoLinux wiki!
 
-Versão atual: **BoLinux v0.1 - Build 0.3.2026**
+Versão atual: **BoLinux v0.1 - Build 0.4.2026**
 
-Novidade: o comando `boinstall` instala o BoLinux em um disco real
-(particionamento, cópia do sistema e bootloader). Veja
-[execucao.md](execucao.md).
+Novidade: as bibliotecas do sistema agora ficam em `/bib` (`libbo`,
+`libterminal`, `libgrafica`, `libdisco` e `libbolsh`, com extensão própria
+`.bib`) e são carregadas em tempo de execução pelo carregador
+`carregador.bib`; o shell `bolsh` roda em espaço de usuário, totalmente
+separado do kernel. Veja [arquitetura.md](arquitetura.md).
