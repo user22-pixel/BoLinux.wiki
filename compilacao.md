@@ -43,6 +43,8 @@ O fragmento habilita apenas o essencial:
 - `procfs` e `devtmpfs` (montados em `/info` e `/dis`) - e `sysfs`
   habilitado no kernel (exigido pelo USB), mas não montado;
 - ACPI (desligar/reiniciar) e PCI;
+- `CONFIG_DEVMEM` (sem `STRICT_DEVMEM`) e `CONFIG_X86_IOPL_IOPERM`, usados
+  pelo `sergra` para acessar a memória de vídeo e as portas do VGA;
 - chamadas de sistema usadas pela libc (futex, epoll, signalfd etc.);
 - identidade `CONFIG_LOCALVERSION="-BoLinux"` e hostname `BoLinux`.
 

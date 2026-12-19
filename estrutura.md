@@ -16,9 +16,11 @@ BoLinux/
 │
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/
-│   │   └── versao.h              Identidade central: BoLinux v0.1 Build 0.1.2026
+│   │   └── versao.h              Identidade central: BoLinux v0.1 Build 0.2.2026
 │   ├── init/
 │   │   └── init.c                Processo init (PID 1)
+│   ├── sergra/
+│   │   └── sergra.c              Servidor gráfico (tela preta; sai com Alt Gr)
 │   └── bolsh/
 │       ├── bolsh.c               Shell interativo (laço principal)
 │       ├── comandos.h            Contrato do shell e dos comandos
@@ -27,7 +29,8 @@ BoLinux/
 │           ├── ajuda.c           ajuda
 │           ├── limpar.c          limpar
 │           ├── desligar.c        desligar
-│           └── reiniciar.c       reiniciar
+│           ├── reiniciar.c       reiniciar
+│           └── sergra.c          sergra (executa /programas/sergra)
 │
 ├── raiz/                         Conteúdo do sistema raiz
 │   └── configuracoes/
@@ -61,7 +64,8 @@ o `BoLinux.img`. O kernel monta a própria imagem FAT como raiz e executa
 /                            raiz do BoLinux (FAT, disco rígido virtual)
 ├── iniciar                  PID 1 (ELF estático, init=/iniciar)
 ├── programas/
-│   └── bolsh                shell interativo (ELF estático)
+│   ├── bolsh                shell interativo (ELF estático)
+│   └── sergra               servidor gráfico (ELF estático)
 ├── configuracoes/
 │   └── usuarios             super:0:0:Administrador do BoLinux
 ├── inicio/

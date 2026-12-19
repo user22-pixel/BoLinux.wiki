@@ -82,15 +82,13 @@ Linux como ext2/ext4/btrfs rejeitam essas opções.
 
 ## Primeiro contato
 
-Ao iniciar você verá:
+Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
+identificação):
 
 ```
-==================================================
-   BoLinux v0.1 Build 0.1.2026
-   Distribuição Linux independente
-==================================================
-[init] Sistema inicializado. Bem-vindo!
-...
+BoLinux v0.1 Build 0.2.2026
+Digite "ajuda" para ver os comandos disponíveis.
+
 BoLinux:/#
 ```
 
@@ -102,6 +100,7 @@ Digite `ajuda` para ver os comandos:
 | `limpar` | Limpa a tela e reexibe a identificação. |
 | `desligar` | Desliga o sistema. |
 | `reiniciar` | Reinicia o sistema. |
+| `sergra` | Abre o servidor gráfico: tela preta em modo gráfico 1366×768 (o QEMU alinha para 1360×768). Saia apertando Alt Gr. |
 
 Os demais comandos (`listar`, `ler`, `cd`, `memoria` etc.) serão
 introduzidos em builds futuras.

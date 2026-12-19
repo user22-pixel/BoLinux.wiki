@@ -11,7 +11,7 @@ arquivos comuns.
  Firmware (SeaBIOS)
         │
         ▼
- SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.1.2026"
+ SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.2.2026"
         │                 lê /inicio/vmlinuz
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -20,7 +20,7 @@ arquivos comuns.
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.1 Build 0.1.2026"
+        │  exibe "BoLinux v0.1 Build 0.2.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -35,13 +35,16 @@ arquivos comuns.
   seja montada diretamente por gerenciadores de arquivos - o udevil do
   Puppy, por exemplo, monta imagens com as opções `uid=`/`gid=`, aceitas
   pelo FAT mas rejeitadas por ext2/ext4/btrfs.
-- O menu (`menu.c32`) exibe o título `BoLinux` e a entrada
-  `BoLinux v0.1 Build 0.1.2026`.
-- O teclado é ignorado no menu: a entrada visível é apenas informativa
-  (`MENU DISABLE`) e a entrada real de boot fica oculta (`MENU HIDE`),
-  sendo iniciada exclusivamente por `ONTIMEOUT` após 3 segundos. O
-  `TOTALTIMEOUT` garante os 3 segundos mesmo se alguma tecla cancelar o
-  `TIMEOUT`.
+- O menu (`menu.c32`) exibe o título `BoLinux` e uma única entrada
+  visível: `BoLinux v0.1 Build 0.2.2026`.
+- A entrada é a própria entrada de boot, iniciada pelo timeout após
+  3 segundos (ou por Enter). O `TOTALTIMEOUT` garante os 3 segundos mesmo
+  se alguma tecla cancelar o `TIMEOUT`.
+- Não há `ONTIMEOUT`: assim o `menu.c32` redesenha o menu no fim do
+  tempo mantendo a entrada selecionada (com `ONTIMEOUT` ele redesenharia
+  sem seleção, apagando o destaque). O timeout inicia a entrada padrão.
+- A frase da versão fica sempre legível e destacada no menu - não há
+  entrada oculta (`MENU HIDE`) nem desabilitada (`MENU DISABLE`).
 - O menu não permite editar as opções de inicialização
   (`ALLOWOPTIONS 0`): a tecla Tab não faz nada.
 - A contagem regressiva não é exibida (`MENU AUTOBOOT` vazio).
@@ -96,10 +99,33 @@ Implementado em `sistema/init/init.c` e executado com `init=/iniciar`:
 Implementado em `sistema/bolsh/`:
 
 - laço de leitura de linha com prompt `BoLinux:<diretório>#`;
-- 4 comandos internos (`ajuda`, `limpar`, `desligar`, `reiniciar`), cada
-  um em seu próprio arquivo em `comandos/`;
+- limpa a tela ao iniciar e reexibe a identificação da distribuição;
+- 5 comandos internos (`ajuda`, `limpar`, `desligar`, `reiniciar`,
+  `sergra`), cada um em seu próprio arquivo em `comandos/`;
 - apenas nomes em português, sem atalhos em inglês;
 - não há pipes, redirecionamento nem expansão de variáveis nesta versão.
+
+### Servidor gráfico: `sergra`
+
+O comando `sergra` do `bolsh` (`comandos/sergra.c`) apenas inicia o
+programa separado `/programas/sergra` (`fork` + `exec` + `waitpid`),
+implementado em `sistema/sergra/sergra.c`:
+
+- sai do modo texto e liga o modo gráfico pelo Bochs VBE (interface
+  programável da placa VGA do QEMU), em 1366×768×32;
+- o QEMU alinha a largura em múltiplos de 8, então a tela efetiva fica
+  1360×768;
+- a área gráfica é posicionada depois dos primeiros 256 KB da memória de
+  vídeo (`Y_OFFSET`), onde ficam o texto e as fontes do console - assim o
+  console de texto nunca é apagado;
+- pinta a tela de preto e espera a tecla Alt Gr;
+- na saída, desliga o VBE e restaura todos os registradores do
+  controlador VGA (sequenciador, CRTC, gráfico e atributos), salvos antes
+  de entrar no modo gráfico, devolvendo o console de texto intacto;
+- a tecla Alt Gr é lida como código bruto 100 (`KEY_RIGHTALT`), com o
+  teclado em `K_MEDIUMRAW` e o terminal em modo bruto;
+- depende de `/dev/mem` (mapa da memória de vídeo) e das permissões de
+  porta de I/O (`CONFIG_X86_IOPL_IOPERM`).
 
 ## Decisões de projeto
 
@@ -112,6 +138,7 @@ Implementado em `sistema/bolsh/`:
 | Kernel sem módulos | Menos partes móveis; tudo embutido. |
 | Programas estáticos | Não exigem bibliotecas compartilhadas no sistema raiz. |
 | Shell próprio em vez de BusyBox | Modularidade didática, cada comando em um arquivo, tudo em português. |
+| Servidor gráfico direto no Bochs VBE | Programa separado do shell; mantém o kernel mínimo (sem DRM/fbdev) e o console de texto continua sendo o vgacon. |
 | FAT direto na imagem (sem tabela de partições) | Permite montar a imagem diretamente no gerenciador de arquivos (aceita `uid=`/`gid=`). |
 | Build fora da árvore do kernel | Mantém `linux-7.3.9/` intacto. |
 
