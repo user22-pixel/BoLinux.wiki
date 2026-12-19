@@ -11,7 +11,8 @@ O script executa:
 ```bash
 qemu-system-x86_64 \
     -m 256M \
-    -drive file=BoLinux.img,format=raw,if=ide \
+    -drive file=BoLinux.img,format=raw,if=ide,index=0 \
+    -drive file=disco-instalacao.img,format=raw,if=ide,index=1 \
     -boot c \
     -nographic
 ```
@@ -19,9 +20,14 @@ qemu-system-x86_64 \
 | Opção | Significado |
 | --- | --- |
 | `-m 256M` | 256 MB de memória RAM para o BoLinux. |
-| `-drive file=...` | Usa a imagem de disco crua como disco IDE. |
+| `-drive file=BoLinux.img,...` | Usa a imagem de disco crua como disco IDE principal. |
+| `-drive file=disco-instalacao.img,...` | Segundo disco, para instalar o BoLinux com o `boinstall`. |
 | `-boot c` | Inicializa pelo disco rígido. |
 | `-nographic` | Console serial no terminal atual (sem janela gráfica). |
+
+O `disco-instalacao.img` (64 MiB) é criado apenas uma vez: se já existir,
+o `rodar.sh` nunca o apaga, recria ou redimensiona - o sistema instalado
+nele sobrevive entre execuções.
 
 ### Sair do QEMU
 
@@ -86,7 +92,7 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.1 Build 0.2.2026
+BoLinux v0.1 Build 0.3.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#
@@ -101,9 +107,56 @@ Digite `ajuda` para ver os comandos:
 | `desligar` | Desliga o sistema. |
 | `reiniciar` | Reinicia o sistema. |
 | `sergra` | Abre o servidor gráfico: tela preta em modo gráfico 1366×768 (o QEMU alinha para 1360×768). Saia apertando Alt Gr. |
+| `boinstall` | Instala o BoLinux em um disco: particiona, copia o sistema e deixa o disco inicializável (menus de terminal). |
 
 Os demais comandos (`listar`, `ler`, `cd`, `memoria` etc.) serão
 introduzidos em builds futuras.
+
+## Instalando no disco (`boinstall`)
+
+O `boinstall` instala o sistema em um disco de verdade, com menus de
+terminal no estilo do archinstall:
+
+```
+BoLinux:/# boinstall
+```
+
+Menu principal (duas colunas, como no archinstall: as opções ficam à
+esquerda e a configuração da opção selecionada à direita, sem cores):
+
+- **[ ] Configuração de disco**: escolhe o disco de destino e o tamanho
+  da partição (todo o disco ou um tamanho fixo). Fica marcado `[x]`
+  quando configurado.
+- **[ ] Gerenciador de inicialização**: seleciona o SYSLINUX
+  (BIOS/MBR), o único suportado.
+- **[ ] Kernel**: seleciona um kernel existente em `/inicio`.
+- **Instalar**: mostra o resumo e pede confirmação. Depois:
+  1. grava a MBR com uma partição FAT16 ativa (a partir de 1 MiB);
+  2. clona o sistema em execução para a partição;
+  3. ajusta o `syslinux.cfg` instalado para `root=/dev/sda1`.
+- **Sair**.
+
+Teclas: as setas navegam, Enter seleciona e `s` volta ao menu anterior
+(ou sai, no menu principal).
+
+O `boinstall` só funciona no sistema ao vivo (`BoLinux.img`): com o
+BoLinux já instalado no disco, o comando se recusa a abrir (mostra uma
+mensagem e volta ao shell).
+
+Também há o modo automático, usado em testes:
+
+```bash
+boinstall --automatico /dev/sdb
+```
+
+Avisos:
+
+- Todo o conteúdo do disco escolhido é apagado; o instalador se recusa a
+  usar o disco em execução.
+- O disco instalado deve ser o primeiro no boot (`/dev/sda`), pois a
+  configuração aponta para `/dev/sda1`.
+- Nesta versão: BIOS/MBR, uma única partição FAT16, sem UEFI, LVM ou
+  criptografia.
 
 ## Teste automatizado (sem interação)
 

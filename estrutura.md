@@ -16,11 +16,16 @@ BoLinux/
 │
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/
-│   │   └── versao.h              Identidade central: BoLinux v0.1 Build 0.2.2026
+│   │   └── versao.h              Identidade central: BoLinux v0.1 Build 0.3.2026
 │   ├── init/
 │   │   └── init.c                Processo init (PID 1)
 │   ├── sergra/
 │   │   └── sergra.c              Servidor gráfico (tela preta; sai com Alt Gr)
+│   ├── boinstall/
+│   │   ├── boinstall.c           Instalador no disco (menus e fluxo)
+│   │   ├── menu.c / menu.h       Interface de terminal (menus, avisos, progresso)
+│   │   ├── disco.c / disco.h     Discos, MBR e tabela de partições
+│   │   └── instalar.c / instalar.h  Cópia do sistema e ajuste da inicialização
 │   └── bolsh/
 │       ├── bolsh.c               Shell interativo (laço principal)
 │       ├── comandos.h            Contrato do shell e dos comandos
@@ -30,7 +35,8 @@ BoLinux/
 │           ├── limpar.c          limpar
 │           ├── desligar.c        desligar
 │           ├── reiniciar.c       reiniciar
-│           └── sergra.c          sergra (executa /programas/sergra)
+│           ├── sergra.c          sergra (executa /programas/sergra)
+│           └── boinstall.c       boinstall (executa /programas/boinstall)
 │
 ├── raiz/                         Conteúdo do sistema raiz
 │   └── configuracoes/
@@ -65,7 +71,8 @@ o `BoLinux.img`. O kernel monta a própria imagem FAT como raiz e executa
 ├── iniciar                  PID 1 (ELF estático, init=/iniciar)
 ├── programas/
 │   ├── bolsh                shell interativo (ELF estático)
-│   └── sergra               servidor gráfico (ELF estático)
+│   ├── sergra               servidor gráfico (ELF estático)
+│   └── boinstall            instalador no disco (ELF estático)
 ├── configuracoes/
 │   └── usuarios             super:0:0:Administrador do BoLinux
 ├── inicio/
@@ -84,6 +91,7 @@ initramfs: o sistema raiz é o próprio conteúdo da imagem.
 | Arquivo | Tamanho aproximado | Descrição |
 | --- | --- | --- |
 | `build/kernel/arch/x86/boot/bzImage` | 1,7 MB | Kernel comprimido com a configuração BoLinux (sem initramfs). |
+| `build/gerado/mbr_bin.h` | ~4 KB | Código MBR do SYSLINUX embutido no `boinstall` (gerado na compilação). |
 | `BoLinux.img` | ~6 MB | Imagem FAT com o sistema raiz completo, SYSLINUX e o kernel. |
 
 ## O que é fonte e o que é gerado

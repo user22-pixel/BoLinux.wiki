@@ -11,7 +11,7 @@ arquivos comuns.
  Firmware (SeaBIOS)
         │
         ▼
- SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.2.2026"
+ SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.3.2026"
         │                 lê /inicio/vmlinuz
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -20,7 +20,7 @@ arquivos comuns.
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.1 Build 0.2.2026"
+        │  exibe "BoLinux v0.1 Build 0.3.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -36,15 +36,16 @@ arquivos comuns.
   Puppy, por exemplo, monta imagens com as opções `uid=`/`gid=`, aceitas
   pelo FAT mas rejeitadas por ext2/ext4/btrfs.
 - O menu (`menu.c32`) exibe o título `BoLinux` e uma única entrada
-  visível: `BoLinux v0.1 Build 0.2.2026`.
-- A entrada é a própria entrada de boot, iniciada pelo timeout após
-  3 segundos (ou por Enter). O `TOTALTIMEOUT` garante os 3 segundos mesmo
-  se alguma tecla cancelar o `TIMEOUT`.
-- Não há `ONTIMEOUT`: assim o `menu.c32` redesenha o menu no fim do
-  tempo mantendo a entrada selecionada (com `ONTIMEOUT` ele redesenharia
-  sem seleção, apagando o destaque). O timeout inicia a entrada padrão.
-- A frase da versão fica sempre legível e destacada no menu - não há
-  entrada oculta (`MENU HIDE`) nem desabilitada (`MENU DISABLE`).
+  visível: `BoLinux v0.1 Build 0.3.2026`.
+- A entrada visível é apenas informativa e desabilitada (`MENU DISABLE`):
+  apertar Enter (ou qualquer outra tecla) não inicia nada - sem prompt,
+  sem senha e sem redesenhar a tela.
+- A entrada real de boot é escondida (`MENU HIDE`) e só é iniciada pelo
+  `ONTIMEOUT` quando o tempo acaba.
+- Espera fixa de 3 segundos: `TIMEOUT 30` mais `TOTALTIMEOUT 30` - o
+  `TOTALTIMEOUT` é um limite absoluto, então nenhuma tecla desfaz o boot
+  (testado com Enter, espaço, letras e F1).
+- `NOESCAPE 1`: a tecla ESC não abre o prompt de boot.
 - O menu não permite editar as opções de inicialização
   (`ALLOWOPTIONS 0`): a tecla Tab não faz nada.
 - A contagem regressiva não é exibida (`MENU AUTOBOOT` vazio).
@@ -74,6 +75,8 @@ arquivos comuns.
   ```
   /iniciar
   /programas/bolsh
+  /programas/sergra
+  /programas/boinstall
   /configuracoes/usuarios
   /inicio/vmlinuz
   ```
@@ -100,8 +103,8 @@ Implementado em `sistema/bolsh/`:
 
 - laço de leitura de linha com prompt `BoLinux:<diretório>#`;
 - limpa a tela ao iniciar e reexibe a identificação da distribuição;
-- 5 comandos internos (`ajuda`, `limpar`, `desligar`, `reiniciar`,
-  `sergra`), cada um em seu próprio arquivo em `comandos/`;
+- 6 comandos internos (`ajuda`, `limpar`, `desligar`, `reiniciar`,
+  `sergra`, `boinstall`), cada um em seu próprio arquivo em `comandos/`;
 - apenas nomes em português, sem atalhos em inglês;
 - não há pipes, redirecionamento nem expansão de variáveis nesta versão.
 
@@ -127,6 +130,32 @@ implementado em `sistema/sergra/sergra.c`:
 - depende de `/dev/mem` (mapa da memória de vídeo) e das permissões de
   porta de I/O (`CONFIG_X86_IOPL_IOPERM`).
 
+### Instalador: `boinstall`
+
+O comando `boinstall` do `bolsh` (`comandos/boinstall.c`) executa o
+programa separado `/programas/boinstall`, implementado em
+`sistema/boinstall/`:
+
+- interface de terminal própria (`menu.c`), monocromática (sem cores),
+  no estilo do archinstall: menu principal em duas colunas - as opções à
+  esquerda e a configuração da opção selecionada à direita -, menus
+  navegáveis com as setas, confirmações e barra de progresso;
+- opções do menu principal: Configuração de disco, Gerenciador de
+  inicialização (SYSLINUX), Kernel (um kernel existente em `/inicio`) e
+  Instalar;
+- particiona gravando uma MBR com uma partição FAT16 LBA ativa a partir
+  de 1 MiB; o código MBR do SYSLINUX é embutido na compilação
+  (`build/gerado/mbr_bin.h`);
+- clona o sistema em execução para a partição e ajusta o `syslinux.cfg`
+  instalado para `root=/dev/sda1` (a VBR FAT recebe o início real da
+  partição no campo de setores ocultos do BPB);
+- pede confirmação antes de qualquer escrita e nunca aceita o disco em
+  uso como destino;
+- só funciona no sistema ao vivo (`BoLinux.img`): quando a raiz está em
+  uma partição (sistema já instalado), o comando e o programa se recusam
+  a abrir;
+- `--automatico <disco>` instala sem menus (usado nos testes no QEMU).
+
 ## Decisões de projeto
 
 | Decisão | Motivo |
@@ -139,6 +168,7 @@ implementado em `sistema/sergra/sergra.c`:
 | Programas estáticos | Não exigem bibliotecas compartilhadas no sistema raiz. |
 | Shell próprio em vez de BusyBox | Modularidade didática, cada comando em um arquivo, tudo em português. |
 | Servidor gráfico direto no Bochs VBE | Programa separado do shell; mantém o kernel mínimo (sem DRM/fbdev) e o console de texto continua sendo o vgacon. |
+| Instalação clonando o sistema em execução | Mantém o SYSLINUX e o layout da imagem intactos, sem reinstalar o bootloader no disco. |
 | FAT direto na imagem (sem tabela de partições) | Permite montar a imagem diretamente no gerenciador de arquivos (aceita `uid=`/`gid=`). |
 | Build fora da árvore do kernel | Mantém `linux-7.3.9/` intacto. |
 
@@ -155,7 +185,7 @@ inglês:
 
 ## Limitações conhecidas da v0.1
 
-- Sem rede, gerenciador de pacotes ou instalador.
+- Sem rede ou gerenciador de pacotes.
 - Sem login/multiusuário: o usuário `super` entra direto no shell.
 - Sem pipes, redirecionamento ou variáveis de ambiente no shell.
 - Sem bibliotecas dinâmicas no sistema raiz.
@@ -165,3 +195,5 @@ inglês:
 - Alterações feitas no sistema em execução gravam na imagem; use
   `desligar` para encerrar com segurança.
 - O init reabre o terminal quando o shell termina.
+- O `boinstall` só oferece BIOS/MBR, uma partição FAT16 e assume que o
+  disco instalado será `/dev/sda` no boot.
