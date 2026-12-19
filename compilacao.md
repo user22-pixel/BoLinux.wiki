@@ -1,0 +1,91 @@
+# Compilação
+
+## Comando
+
+```bash
+sudo ./compilar.sh
+```
+
+O script precisa de root porque cria e monta a imagem de disco
+(`losetup` + `mount`). Ele pode ser executado de qualquer diretório: as
+caminhos são resolvidos a partir da localização do próprio script.
+
+Ao final, a imagem `BoLinux.img` é criada na raiz do projeto.
+
+## Etapas executadas
+
+O `compilar.sh` executa as seguintes etapas:
+
+1. **Verificação de dependências** - confere as ferramentas, a pasta do
+   kernel e o acesso root.
+2. **Montagem do sistema raiz** - cria `build/arvore/` em forma natural
+   (`iniciar`, `programas/bolsh`, `configuracoes/usuarios`, `dev/`) e
+   compila `iniciar` e `bolsh` estaticamente com `gcc -static`.
+3. **Compilação do kernel** - configura e compila `linux-7.3.9/` fora da
+   árvore, com saída em `build/kernel/`.
+4. **Geração da imagem** - cria a imagem FAT com o tamanho real do conteúdo (montável
+   diretamente), copia o sistema raiz inteiro para ela, coloca o kernel em
+   `/inicio/vmlinuz`, instala o `syslinux.cfg` e o SYSLINUX.
+
+## Configuração do kernel
+
+O kernel parte de `make tinyconfig` e recebe o fragmento
+`kernel/bolinux.fragmento`, mesclado por `scripts/kconfig/merge_config.sh`.
+Em seguida, `make olddefconfig` resolve as dependências.
+
+O fragmento habilita apenas o essencial:
+
+- x86_64, SMP e multiusuário;
+- console serial (8250) e console de vídeo (VT/VGA);
+- disco IDE do QEMU e raiz FAT (`CONFIG_ATA`, `CONFIG_ATA_PIIX`,
+  `CONFIG_BLK_DEV_SD`, `CONFIG_VFAT_FS`, `CONFIG_NLS_*`);
+- sem initramfs (`CONFIG_BLK_DEV_INITRD=n`);
+- `procfs` e `devtmpfs` (montados em `/info` e `/dis`) - e `sysfs`
+  habilitado no kernel (exigido pelo USB), mas não montado;
+- ACPI (desligar/reiniciar) e PCI;
+- chamadas de sistema usadas pela libc (futex, epoll, signalfd etc.);
+- identidade `CONFIG_LOCALVERSION="-BoLinux"` e hostname `BoLinux`.
+
+O `syslinux.cfg` passa ao kernel:
+
+```
+console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=vfat rw rootwait=15 init=/iniciar
+```
+
+Ou seja: a própria imagem FAT é montada como sistema raiz e o PID 1 é o
+`/iniciar` que está nela. O `quiet` suprime as mensagens informativas do
+kernel (como a calibração do TSC); avisos e erros continuam aparecendo.
+
+Para ver ou alterar a configuração final:
+
+```bash
+make -C linux-7.3.9 O=build/kernel menuconfig   # ou nconfig, xconfig
+```
+
+Depois basta rodar `./compilar.sh` novamente.
+
+## Recompilação incremental
+
+- O kernel é recompilado apenas o necessário (o diretório `build/kernel`
+  é preservado).
+- Os programas e a árvore raiz são refeitos sempre.
+- A imagem é recriada sempre (o conteúdo anterior da imagem é descartado).
+
+## Limpeza completa
+
+```bash
+rm -rf build BoLinux.img
+```
+
+A próxima compilação parte do zero (pode levar alguns minutos a mais por
+causa da configuração inicial do kernel).
+
+## Solução de problemas
+
+| Sintoma | Causa provável | Solução |
+| --- | --- | --- |
+| `Ferramentas ausentes: ...` | Pacote não instalado | Veja [instalacao.md](instalacao.md). |
+| `precisa ser executado como root` | Falta `sudo` | `sudo ./compilar.sh`. |
+| `losetup: cannot find an unused loop device` | Sem loop livre | Libere dispositivos ou reinicie o ambiente. |
+| Erro de headers (`stdio.h` não encontrado) | `libc6-dev` ausente/quebrado | Reinstale os headers (veja [instalacao.md](instalacao.md)). |
+| Erro ao montar a imagem | Partição ainda montada | `umount build/montagem` e `losetup -a` para conferir. |
