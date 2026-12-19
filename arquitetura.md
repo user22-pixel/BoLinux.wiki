@@ -11,7 +11,7 @@ arquivos comuns.
  Firmware (SeaBIOS)
         │
         ▼
- SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.7.2026"
+ SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.8.2026"
         │                 lê /inicio/vmlinuz
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -21,7 +21,7 @@ arquivos comuns.
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.1 Build 0.7.2026"
+        │  exibe "BoLinux v0.1 Build 0.8.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -37,7 +37,7 @@ arquivos comuns.
   Puppy, por exemplo, monta imagens com as opções `uid=`/`gid=`, aceitas
   pelo FAT mas rejeitadas por ext2/ext4/btrfs.
 - O menu (`menu.c32`) exibe o título `BoLinux` e uma única entrada
-  visível: `BoLinux v0.1 Build 0.7.2026`.
+  visível: `BoLinux v0.1 Build 0.8.2026`.
 - A entrada visível é apenas informativa e desabilitada (`MENU DISABLE`):
   apertar Enter (ou qualquer outra tecla) não inicia nada - sem prompt,
   sem senha e sem redesenhar a tela.
@@ -53,6 +53,10 @@ arquivos comuns.
 - A saída do menu é enviada ao console de vídeo e à serial
   (`SERIAL 0 115200`), funcionando tanto no QEMU gráfico quanto no modo
   `-nographic`.
+
+- A imagem é um disco BIOS/MBR comum e também inicia em outros ambientes
+  BIOS: VirtualBox (IDE ou SATA/AHCI) e emuladores baseados no QEMU,
+  como o Limbo.
 
 ### Kernel: Linux 7.3.9-BoLinux
 
@@ -123,6 +127,17 @@ Implementado em `sistema/init/init.c` e executado com `init=/iniciar`:
 - usa o console herdado como fallback se nenhum terminal dedicado
   existir.
 
+### Auxiliar: `rodamouse`
+
+Implementado em `sistema/rodamouse/` e iniciado pelo init em segundo plano:
+
+- lê a roda do mouse em `/dis/input/mice` (modo IMPS/2 do `mousedev`),
+  limitada a uma rolagem a cada 200 ms;
+- cria um teclado virtual em `/dis/uinput` e injeta `Shift+Page Up/Down`,
+  acionando o scrollback nativo do console de texto;
+- fica inativo quando o `sergra` está aberto (teclado em modo bruto), pois
+  a janela trata a roda diretamente.
+
 ### Shell: `bolsh`
 
 Implementado em `sistema/bolsh/` e executado em espaço de usuário,
@@ -130,7 +145,8 @@ totalmente separado do kernel: o init o inicia pela chamada de sistema
 `execve` e toda a comunicação com o kernel acontece por chamadas de
 sistema (`read`, `write`, `fork`, `execve`, `waitpid`...).
 
-- laço de leitura de linha com prompt `BoLinux:<diretório>#`;
+- laço de leitura de linha com prompt `BoLinux:<diretório>#`, histórico
+  (setas ↑/↓) e edição com cursor de texto (setas ←/→, Home/End, Delete);
 - limpa a tela ao iniciar e reexibe a identificação da distribuição;
 - 7 comandos internos (`ajuda`, `limpar`, `desligar`, `reiniciar`,
   `sergra`, `boinstall`, `bop`), cada um em seu próprio arquivo em
@@ -171,7 +187,7 @@ sistema (`read`, `write`, `fork`, `execve`, `waitpid`...).
   calcula SHA-256, confere assinaturas Ed25519 e extrai o conteúdo
   conferindo cada arquivo.
 - O comando `bop` do shell usa essas bibliotecas e os repositórios do
-  catálogo (`/configuracoes/catalogo.bop`): `bop buscar [texto]` baixa o
+  catálogo (`/configuracoes/catalogo.bop`): `bop listar` baixa o
   índice assinado pela internet para `/cache`, confere a assinatura com a
   chave pública e lista os pacotes; `bop instalar <n>` baixa o pacote,
   confere o hash contra o índice e instala (com confirmação s/n).
@@ -209,8 +225,9 @@ e `fonte.c`):
   Ctrl+C, setas);
 - a janela é o módulo comum `janela.c`, reutilizável por futuros programas
   gráficos: o dono informa título, conteúdo (callback de desenho) e o que
-  fazer ao fechar. O botão X da janela do bolsh encerra o servidor gráfico
-  e volta ao console de texto;
+  fazer ao fechar. O botão X da janela do bolsh pergunta antes de
+  encerrar (diálogo de confirmação Sim/Não) e o console de texto volta
+  intacto;
 - a saída do `bolsh` é interpretada por um emulador de terminal
   (`emulador.c`: grade com histórico, rolagem, `\n`, `\r`, `\b`, `\t` e
   sequências `ESC [ ...` de posicionamento e apagamento); o texto é
@@ -231,6 +248,11 @@ e `fonte.c`):
 - a janela pode ser movida arrastando a barra de título e redimensionada
   arrastando a alça do canto inferior direito; ao redimensionar, o
   emulador e o tamanho do pty (`TIOCSWINSZ`) acompanham;
+- barra de rolagem automática no canto direito do terminal: aparece só
+  quando o histórico passa da área visível, com a alça proporcional ao
+  conteúdo; a roda do mouse (modo IMPS/2 do `mousedev`) e Page Up/Page
+  Down rolam o histórico, e a janela volta a acompanhar a saída ao
+  descer até o fim;
 - o mouse é o PS/2 do QEMU: o driver do kernel cuida do hardware e o
   `sergra` lê os pacotes de 3 bytes em `/dis/input/mice` (`mousedev`),
   oferecido pelo `CONFIG_INPUT_MOUSEDEV` do fragmento do kernel; o laço
@@ -292,6 +314,7 @@ programa separado `/programas/boinstall`, implementado em
 | Sem initramfs (`CONFIG_BLK_DEV_INITRD=n`) | Nada para descompactar ou embutir; o disco é a raiz. |
 | Nomes em português no sistema (`/iniciar`, `/programas`, `/configuracoes`, `/dis`, `/info`) | Identidade própria; o `/dev` vazio permanece na imagem só porque o kernel o exige no boot. |
 | SYSLINUX em vez de bootloader próprio | Simples, maduro, BIOS-compatível e nativo em FAT. |
+| Roda no console de texto via uinput | O kernel não entrega a roda ao console; injetar Shift+Page Up reusa o scrollback nativo. |
 | Kernel sem módulos | Menos partes móveis; tudo embutido. |
 | Programas dinâmicos com bibliotecas próprias `.bib` | O carregador e as bibliotecas ficam em `/bib`; a extensão `.bib` identifica as bibliotecas do BoLinux e permite trocá-las sem recompilar os programas. |
 | Bibliotecas com extensão própria `.bib` em `/bib` | Identidade própria do sistema; a biblioteca fica armazenada na imagem, além de ser ligada aos programas. |

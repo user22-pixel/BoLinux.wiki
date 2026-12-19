@@ -16,7 +16,7 @@ BoLinux/
 │
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/               Fontes das bibliotecas do sistema (.bib)
-│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.1 Build 0.7.2026
+│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.1 Build 0.8.2026
 │   │   ├── terminal.h/.c         libterminal: modo bruto e leitura de teclas
 │   │   ├── grafica.h/.c          libgrafica: modo gráfico VGA/Bochs VBE
 │   │   ├── rede.h/.c            librede: endereço local, DNS e HTTP
@@ -45,7 +45,9 @@ BoLinux/
 │           ├── sergra.c          sergra (executa /programas/sergra -bolsh)
 │           ├── sair.c            sair (encerra a janela do sergra; só dentro dela)
 │           ├── boinstall.c       boinstall (executa /programas/boinstall)
-│           └── bop.c             bop (busca, lista e instala pacotes)
+│           └── bop.c             bop (lista e instala pacotes)
+│   ├── rodamouse/
+│   │   └── rodamouse.c           Roda do mouse no console de texto (uinput)
 │
 ├── raiz/                         Conteúdo do sistema raiz
 │   └── configuracoes/
@@ -53,12 +55,26 @@ BoLinux/
 │       └── rede                  Servidor de nomes (DNS) da librede
 │
 ├── wiki/                         Documentação
+│   ├── Home.md                   Índice da wiki
+│   ├── visao-geral.md
 │   ├── dependencias.md
 │   ├── instalacao.md
-│   ├── estrutura.md
 │   ├── compilacao.md
 │   ├── execucao.md
-│   └── arquitetura.md
+│   ├── iniciacao.md
+│   ├── modo-ao-vivo.md
+│   ├── kernel-minimo.md
+│   ├── bibliotecas.md
+│   ├── comandos.md
+│   ├── interface-grafica.md
+│   ├── instalador.md
+│   ├── rede-e-pacotes.md
+│   ├── estrutura.md
+│   ├── arquitetura.md
+│   ├── glossario.md
+│   ├── perguntas-frequentes.md
+│   ├── solucao-de-problemas.md
+│   └── desenvolvimento.md
 │
 ├── .vscode/
 │   └── tasks.json                Tarefas do VS Code (Ctrl+Shift+B)
@@ -84,7 +100,8 @@ RAM) e o modo instalado (raiz na partição do disco):
 ├── programas/
 │   ├── bolsh                shell interativo (ELF dinâmico)
 │   ├── sergra               servidor gráfico com janela (ELF dinâmico)
-│   └── boinstall            instalador no disco (ELF dinâmico)
+│   ├── boinstall            instalador no disco (ELF dinâmico)
+│   └── rodamouse            roda do mouse no console de texto (auxiliar)
 ├── bib/
 │   ├── carregador.bib       carregador dinâmico (ld.so)
 │   ├── libc.so.6            biblioteca C (upstream, mantém o nome)

@@ -58,6 +58,67 @@ um ambiente gráfico ativo (`DISPLAY` ou `WAYLAND_DISPLAY`). O BoLinux abre
 terminais independentes no console de vídeo (tty1) e no console serial
 (ttyS0). Na janela gráfica, use o terminal de vídeo.
 
+## Outros emuladores e hipervisores
+
+A imagem é um disco BIOS/MBR comum: qualquer ambiente que emule um PC
+com BIOS e disco IDE/SATA pode iniciá-la. **Não há suporte a UEFI** - use
+o modo BIOS (legacy). O BoLinux precisa ser o **primeiro disco** do
+ambiente, pois a raiz é procurada em `/dev/sda`.
+
+### VirtualBox
+
+Testado com controlador IDE e SATA (AHCI):
+
+1. Converta a imagem crua para o formato da VirtualBox:
+
+   ```bash
+   VBoxManage convertfromraw BoLinux.img BoLinux.vdi --format VDI
+   ```
+
+   A conversão copia a imagem: o que acontece na máquina virtual não
+   altera o `BoLinux.img`.
+
+2. Crie uma máquina Linux x86_64 com pelo menos 256 MB de RAM.
+3. Em **Sistema**, deixe o firmware em **BIOS** (não EFI).
+4. Em **Armazenamento**, anexe o `BoLinux.vdi` a um controlador **IDE**
+   ou **SATA (AHCI)** como disco rígido.
+5. Opcional: habilite a **porta serial** (saída para arquivo) para
+   acompanhar o console.
+6. Inicie a máquina.
+
+Dicas:
+
+- O console de texto funciona na janela da VirtualBox; a janela do
+  `sergra` depende do Bochs VBE do QEMU e pode não abrir em outros
+  ambientes.
+- Para testar o `boinstall`, anexe um segundo disco à máquina virtual.
+
+### Limbo PC Emulator (Android)
+
+O Limbo é baseado no QEMU, então usa as mesmas peças que ele:
+
+- CPU x86_64;
+- disco IDE apontando para o `BoLinux.img` (imagem crua);
+- VGA padrão (Bochs VGA) - o mesmo vídeo do QEMU;
+- placa de rede NE2000, PCnet, RTL8139, e1000 ou virtio-net (todas
+  suportadas pelo kernel).
+
+### Pendrive ou hardware real
+
+A imagem é um FAT puro (sem tabela de partições), no estilo
+"superfloppy", e pode ser gravada direto em um pendrive:
+
+```bash
+sudo dd if=BoLinux.img of=/dev/sdX bs=4M conv=fsync status=progress
+```
+
+> **Atenção:** troque `/dev/sdX` pelo dispositivo certo - todo o conteúdo
+> dele será apagado. Prefira um pendrive.
+
+Depois, inicie o computador pelo pendrive em modo BIOS. Algumas máquinas
+antigas podem exigir uma tabela de partições para bootar por USB; nesse
+caso, use o disco instalado pelo `boinstall` a partir do QEMU.
+
 ## Pelo VS Code
 
 O arquivo `.vscode/tasks.json` define:
@@ -104,28 +165,39 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.1 Build 0.7.2026
+BoLinux v0.1 Build 0.8.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#
 ```
 
-Digite `ajuda` para ver os comandos:
+Digite `ajuda` para ver os comandos. As setas ↑/↓ percorrem o
+histórico de comandos e ←/→ movem o cursor de texto na linha (Home/End,
+Delete e Backspace também funcionam).
 
 | Comando | Função |
 | --- | --- |
-| `ajuda` | Lista comandos ou detalha um comando. |
+| `ajuda` | Lista todos os comandos disponíveis. |
 | `limpar` | Limpa a tela e reexibe a identificação. |
 | `desligar` | Desliga o sistema. |
 | `reiniciar` | Reinicia o sistema. |
 | `sergra -bolsh` | Abre a janela gráfica com o `bolsh` dentro, em modo gráfico 1366×768 (o QEMU alinha para 1360×768). A janela pode ser movida arrastando a barra de título e redimensionada arrastando o canto inferior direito. O X da barra de título (ou o comando `sair`, ou Alt Gr) fecha a janela e volta ao texto. |
 | `sair` | Sai da janela do `sergra -bolsh`. Só existe dentro dela. |
 | `boinstall` | Instala o BoLinux em um disco: particiona, copia o sistema e deixa o disco inicializável (menus de terminal). |
-| `bop buscar [texto]` | Consulta o repositório do catálogo pela internet (HTTPS), valida o índice assinado e lista os pacotes numerados. `bop listar` lista todos. |
-| `bop instalar <n>` | Baixa e instala o pacote de número n (o mesmo número do `bop buscar`), pedindo confirmação (`s` = sim, `n` = não); ao final, avisa que as alterações só aparecem após reiniciar e pergunta se deseja reiniciar agora. |
+| `bop listar` | Consulta o repositório do catálogo pela internet (HTTPS), valida o índice assinado e lista os pacotes numerados. |
+| `bop instalar <n>` | Baixa e instala o pacote de número n (o mesmo número do `bop listar`), pedindo confirmação (`s` = sim, `n` = não); ao final, avisa que as alterações só aparecem após reiniciar e pergunta se deseja reiniciar agora. |
 
 Os demais comandos (`listar`, `ler`, `cd`, `memoria` etc.) serão
 introduzidos em builds futuras.
+
+## Rolando a tela
+
+- **Console de texto (tty1):** a roda do mouse rola (auxiliar `rodamouse`,
+  que injeta Shift+Page Up/Down); Shift + Page Up / Page Down também rolam
+  o histórico do console (implementado pelo kernel).
+- **Console serial (ttyS0):** use a rolagem do terminal do seu computador.
+- **Janela do `sergra`:** roda do mouse, Page Up / Page Down e barra de
+  rolagem automática - veja [interface-grafica.md](interface-grafica.md).
 
 ## Instalando no disco (`boinstall`)
 

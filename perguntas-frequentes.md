@@ -1,0 +1,152 @@
+# Perguntas frequentes
+
+## O que é o BoLinux?
+
+Uma distribuição Linux independente, mínima e modular, em português,
+com kernel Linux de configuração própria e sistema raiz feito do zero
+(init, shell, comandos, bibliotecas, servidor gráfico e instalador).
+Veja [visao-geral.md](visao-geral.md).
+
+## Qual é a versão atual?
+
+**BoLinux v0.1 - Build 0.8.2026**. A versão fica em
+`sistema/biblioteca/versao.h` e aparece no menu do bootloader, na tela do
+init, no shell e na documentação.
+
+## Por que FAT em vez de ext4?
+
+Porque a imagem precisa ser montável diretamente pelo gerenciador de
+arquivos do anfitrião: o FAT aceita as opções `uid=`/`gid=` que o udevil
+(por exemplo, no Puppy) passa ao montar imagens - ext2/ext4/btrfs as
+rejeitam. Além disso, o SYSLINUX é nativo em FAT.
+
+## Por que não há initramfs?
+
+A raiz é a própria imagem (ou a partição instalada), montada direto pelo
+kernel. Sem initramfs não há nada para descompactar ou embutir
+(`CONFIG_BLK_DEV_INITRD=n`), e o boot fica mais simples de entender.
+
+## Por que SYSLINUX e não um bootloader próprio?
+
+É simples, maduro, compatível com BIOS e nativo em FAT.
+
+## Por que um shell próprio em vez de BusyBox?
+
+Modularidade didática: cada comando em seu próprio arquivo, tudo em
+português, sem herdar um utilitário monolítico.
+
+## Por que os comandos são em português?
+
+O projeto tem identidade própria em português brasileiro: mensagens,
+prompt, comandos, saídas e nomes de componentes (`/iniciar`,
+`/programas`, `/configuracoes`, `/dis`, `/info`). Mensagens do kernel e do
+SYSLINUX continuam em inglês por serem upstream.
+
+## O que é a extensão `.bib`?
+
+A extensão própria das bibliotecas do BoLinux em `/bib`. Por baixo são
+objetos compartilhados ELF comuns, carregados em tempo de execução pelo
+`carregador.bib`. Veja [bibliotecas.md](bibliotecas.md).
+
+## O que é a extensão `.bop`?
+
+O formato de pacote do BoLinux (manifesto + corpo de arquivos), usado
+pelos repositórios online. Veja [rede-e-pacotes.md](rede-e-pacotes.md).
+
+## O kernel é modificado?
+
+Não. O código em `linux-7.3.9/` fica intacto; só a configuração é do
+BoLinux, compilada fora da árvore (`make O=build/kernel`).
+
+## Por que o kernel não tem módulos?
+
+Menos partes móveis: tudo o que o sistema precisa está embutido no
+`bzImage`, sem `/lib/modules`.
+
+## Por que preciso de root para compilar?
+
+O `compilar.sh` cria e monta a imagem de disco (`losetup` + `mount`).
+Depois de gerada, a imagem roda no QEMU como usuário comum.
+
+## As alterações que faço somem ao reiniciar. É bug?
+
+Não: no modo ao vivo o sistema roda na RAM e o `BoLinux.img` nunca é
+gravado. Para persistir, instale no disco com o `boinstall`. Veja
+[modo-ao-vivo.md](modo-ao-vivo.md).
+
+## Como instalo o BoLinux em um disco?
+
+No sistema ao vivo: `boinstall`. Ele particiona, copia o sistema e deixa o
+disco inicializável. Só BIOS/MBR, uma partição FAT16. Veja
+[instalador.md](instalador.md).
+
+## Como saio do QEMU?
+
+Para desligar corretamente, digite `desligar` no shell. Para forçar a
+saída: `Ctrl+A` e depois `X`. Para o monitor do QEMU: `Ctrl+A` e `C`.
+
+## Tem interface gráfica?
+
+Só a janela do `sergra`, que roda o `bolsh` dentro: `sergra -bolsh`.
+Ela pode ser movida e redimensionada, e fecha com o X, com `sair` ou com
+Alt Gr. Não há servidor X. Veja [interface-grafica.md](interface-grafica.md).
+
+## Como vejo o que passou na tela (rolagem)?
+
+- Na janela do `sergra`: roda do mouse, Page Up / Page Down ou a barra de
+  rolagem, que aparece só quando o conteúdo passa da área visível.
+- No console de texto: roda do mouse ou Shift + Page Up / Page Down
+  (rolagem nativa do kernel).
+- No console serial: rolagem do terminal do seu computador.
+
+## Tem rede?
+
+Sim: pilha TCP/IP no kernel, endereço por DHCP no boot, DNS configurado
+em `/configuracoes/rede` e HTTP/HTTPS em espaço de usuário. É o que o
+`bop` usa para acessar os repositórios.
+
+## Roda em outros emuladores além do QEMU?
+
+Sim, em qualquer ambiente que emule um PC com BIOS e disco IDE/SATA:
+
+- **VirtualBox** (firmware BIOS, disco IDE ou SATA/AHCI) - testado;
+- **Limbo PC Emulator** e outros emuladores baseados em QEMU;
+- **pendrive/hardware real** via `dd` (modo BIOS).
+
+Não há suporte a UEFI, e o BoLinux precisa ser o primeiro disco
+(`/dev/sda`). Passos detalhados em [execucao.md](execucao.md#outros-emuladores-e-hipervisores).
+
+## Tem login/multiusuário?
+
+Não. O init abre o shell direto; o usuário `super` (uid 0) já está no
+controle. Não há senha, `su` ou múltiplos usuários.
+
+## O que são `/dis` e `/info`?
+
+Os equivalentes em português de `/dev` e `/proc`: `devtmpfs` montado em
+`/dis` e `procfs` em `/info`. O `/dev` vazio continua na imagem porque o
+kernel o exige no boot.
+
+## Posso apagar `build/` e `BoLinux.img`?
+
+Sim. São artefatos gerados e descartáveis: `./compilar.sh` os recria.
+O mesmo **não** vale para `disco-instalacao.img`, que guarda o sistema
+instalado entre execuções do QEMU.
+
+## Limitações
+
+Resumo da v0.1 (lista completa em
+[arquitetura.md](arquitetura.md#limitações-conhecidas-da-v01)):
+
+- sem login/multiusuário;
+- sem pipes, redirecionamento ou variáveis no shell;
+- sem interface gráfica além da janela do `sergra`;
+- raiz FAT: sem permissões Unix, links simbólicos ou dispositivos no disco
+  (`/dis` é `devtmpfs` em memória);
+- instalador só BIOS/MBR, uma partição FAT16, assumindo `/dev/sda` no boot;
+- alterações no modo ao vivo somem ao reiniciar (por projeto).
+
+## Como contribuir ou mexer no código?
+
+Leia [desenvolvimento.md](desenvolvimento.md). Os testes rápidos:
+`sudo ./compilar.sh` e `./rodar.sh`.

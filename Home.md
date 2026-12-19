@@ -1,15 +1,41 @@
-Welcome to the BoLinux wiki!
+# Wiki do BoLinux
 
-Versão atual: **BoLinux v0.1 - Build 0.7.2026**
+Documentação do **BoLinux** - distribuição Linux independente, mínima e
+modular, escrita em português, com kernel Linux de configuração própria e
+sistema raiz construído do zero.
 
-Novidade: o `BoLinux.img` roda em modo ao vivo - o sistema é copiado para a
-memória RAM na inicialização e a imagem nunca é gravada (as alterações somem
-ao reiniciar); instalado no disco, o BoLinux continua salvando as alterações.
-O `sergra -bolsh` abre uma janela gráfica com o `bolsh` dentro,
-em um pseudo-terminal (pty). A janela pode ser movida (barra de título) e
-redimensionada (canto inferior direito) com o mouse, e o terminal se ajusta
-ao tamanho. As bibliotecas do sistema ficam em `/bib` (`libbo`,
-`libterminal`, `libgrafica`, `libdisco` e `libbolsh`, com extensão própria
-`.bib`) e são carregadas em tempo de execução pelo carregador
-`carregador.bib`; o shell `bolsh` roda em espaço de usuário, totalmente
-separado do kernel. Veja [arquitetura.md](arquitetura.md).
+Versão atual: **BoLinux v0.1 - Build 0.8.2026**
+
+## Começando
+
+| Página | Assunto |
+| --- | --- |
+| [dependencias.md](dependencias.md) | Ferramentas e requisitos para compilar e executar. |
+| [instalacao.md](instalacao.md) | Como instalar as dependências e verificar o ambiente. |
+| [compilacao.md](compilacao.md) | Como compilar tudo e gerar o `BoLinux.img`. |
+| [execucao.md](execucao.md) | Como rodar no QEMU, pelo VS Code e como abrir a imagem. |
+
+## Entendendo o sistema
+
+| Página | Assunto |
+| --- | --- |
+| [visao-geral.md](visao-geral.md) | O que é o BoLinux, identidade e recursos. |
+| [iniciacao.md](iniciacao.md) | O caminho do firmware até o shell, etapa por etapa. |
+| [modo-ao-vivo.md](modo-ao-vivo.md) | Modo ao vivo (RAM) x sistema instalado (disco). |
+| [kernel-minimo.md](kernel-minimo.md) | O kernel Linux 7.3.9-BoLinux e sua configuração mínima. |
+| [bibliotecas.md](bibliotecas.md) | As bibliotecas `.bib`, o carregador e o `/bib`. |
+| [comandos.md](comandos.md) | Referência dos comandos do shell `bolsh`. |
+| [interface-grafica.md](interface-grafica.md) | O servidor gráfico `sergra` e a janela do terminal. |
+| [instalador.md](instalador.md) | O instalador `boinstall` no disco. |
+| [rede-e-pacotes.md](rede-e-pacotes.md) | Rede, repositórios, formato `.bop` e o comando `bop`. |
+
+## Referência
+
+| Página | Assunto |
+| --- | --- |
+| [estrutura.md](estrutura.md) | Estrutura de arquivos do projeto e do sistema raiz. |
+| [arquitetura.md](arquitetura.md) | Arquitetura detalhada e decisões de projeto. |
+| [glossario.md](glossario.md) | Termos usados na documentação e no sistema. |
+| [perguntas-frequentes.md](perguntas-frequentes.md) | Dúvidas comuns sobre o projeto. |
+| [solucao-de-problemas.md](solucao-de-problemas.md) | Problemas conhecidos e como resolver. |
+| [desenvolvimento.md](desenvolvimento.md) | Convenções e dicas para trabalhar no código. |
