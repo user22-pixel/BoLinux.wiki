@@ -11,16 +11,17 @@ arquivos comuns.
  Firmware (SeaBIOS)
         │
         ▼
- SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.6.2026"
+ SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.7.2026"
         │                 lê /inicio/vmlinuz
         ▼
  Kernel Linux 7.3.9-BoLinux
-        │  monta a imagem FAT (/dev/sda) como raiz
+        │  monta a imagem FAT (/dev/sda) como raiz, somente leitura
+        │  configura a rede por DHCP (ip=dhcp)
         │  executa init=/iniciar
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.1 Build 0.6.2026"
+        │  exibe "BoLinux v0.1 Build 0.7.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -36,7 +37,7 @@ arquivos comuns.
   Puppy, por exemplo, monta imagens com as opções `uid=`/`gid=`, aceitas
   pelo FAT mas rejeitadas por ext2/ext4/btrfs.
 - O menu (`menu.c32`) exibe o título `BoLinux` e uma única entrada
-  visível: `BoLinux v0.1 Build 0.6.2026`.
+  visível: `BoLinux v0.1 Build 0.7.2026`.
 - A entrada visível é apenas informativa e desabilitada (`MENU DISABLE`):
   apertar Enter (ou qualquer outra tecla) não inicia nada - sem prompt,
   sem senha e sem redesenhar a tela.
@@ -62,14 +63,23 @@ arquivos comuns.
   kernel (`uname -r` → `7.3.9-BoLinux`).
 - Console serial 8250 e console de vídeo VT/VGA habilitados.
 - ACPI habilitado para desligar e reiniciar.
+- Rede TCP/IP embutida (`CONFIG_NET`, `CONFIG_INET`), com endereço
+  configurado no boot por DHCP (`ip=dhcp`, `CONFIG_IP_PNP_DHCP`), placas
+  comuns (e1000, e1000e, 8139too, virtio-net) e sem módulos.
 
-### Sistema raiz: diretamente na imagem FAT
+### Sistema raiz: imagem FAT (ao vivo) ou disco instalado
 
 - Árvore montada em `build/arvore/` e copiada para o `BoLinux.img`,
   diretamente acessível e editável, sem empacotamento ou compactação.
 - O kernel monta a própria imagem como raiz
-  (`root=/dev/sda rootfstype=vfat rw`), sem initramfs.
-- Alterações feitas nos arquivos da imagem persistem entre reinicializações.
+  (`root=/dev/sda rootfstype=vfat ro`), sem initramfs.
+- **Modo ao vivo (`BoLinux.img`):** o `/iniciar` copia toda a árvore para
+  um `tmpfs` e troca a raiz para a memória RAM (`pivot_root`). A imagem
+  original fica montada somente leitura em `/imagem`. Nada é gravado no
+  disco e as alterações somem ao reiniciar.
+- **Sistema instalado:** a raiz é a partição do disco (`/dev/sda1`); o
+  `/iniciar` remonta a partição em leitura e escrita e as alterações
+  persistem entre reinicializações.
 - Estrutura:
 
   ```
@@ -84,7 +94,10 @@ arquivos comuns.
   /bib/libgrafica.bib
   /bib/libdisco.bib
   /bib/libbolsh.bib
+  /bib/librede.bib
+  /bib/libpacote.bib
   /configuracoes/usuarios
+  /configuracoes/rede
   /inicio/vmlinuz
   ```
 
@@ -92,8 +105,14 @@ arquivos comuns.
 
 Implementado em `sistema/init/init.c` e executado com `init=/iniciar`:
 
+- escolhe o modo de execução pela raiz: se é uma partição do disco, o
+  sistema está instalado (remonta em leitura e escrita); se é o disco
+  inteiro, está ao vivo e é copiado para a RAM;
 - monta `devtmpfs` e `proc` em `/dis` e `/info` (o `/dev` criado pelo kernel
   no boot é movido para `/dis`);
+- no modo ao vivo, monta o `tmpfs` em `/memoria`, copia a árvore do
+  sistema, troca a raiz com `pivot_root` e deixa a imagem original em
+  `/imagem` somente leitura;
 - define o hostname como `BoLinux`;
 - exibe a identificação da distribuição;
 - abre um shell em cada terminal disponível (`/dis/tty1` e `/dis/ttyS0`);
@@ -113,8 +132,9 @@ sistema (`read`, `write`, `fork`, `execve`, `waitpid`...).
 
 - laço de leitura de linha com prompt `BoLinux:<diretório>#`;
 - limpa a tela ao iniciar e reexibe a identificação da distribuição;
-- 6 comandos internos (`ajuda`, `limpar`, `desligar`, `reiniciar`,
-  `sergra`, `boinstall`), cada um em seu próprio arquivo em `comandos/`;
+- 7 comandos internos (`ajuda`, `limpar`, `desligar`, `reiniciar`,
+  `sergra`, `boinstall`, `bop`), cada um em seu próprio arquivo em
+  `comandos/`;
 - apenas nomes em português, sem atalhos em inglês;
 - a tabela e os comandos internos ficam em `/bib/libbolsh.bib`;
 - não há pipes, redirecionamento nem expansão de variáveis nesta versão.
@@ -128,10 +148,37 @@ sistema (`read`, `write`, `fork`, `execve`, `waitpid`...).
 - `libdisco.bib`: discos, MBR e partições (usada pelo `boinstall` e pelo
   comando `boinstall` do shell).
 - `libbolsh.bib`: tabela e comandos internos do shell.
+- `librede.bib`: rede em espaço de usuário - endereço local, resolução de
+  nomes (DNS pelo servidor de `/configuracoes/rede`), cliente HTTP e HTTPS
+  (TLS do OpenSSL, com os certificados de `/configuracoes`).
+- `libpacote.bib`: suporte ao formato de pacote `.bop` - leitura do
+  manifesto, SHA-256, extração com verificação de integridade e validação
+  de assinaturas Ed25519.
 - A extensão `.bib` é própria do BoLinux (biblioteca).
 - Os programas são ligados dinamicamente: o carregador `/bib/carregador.bib`
   carrega as bibliotecas `.bib` em tempo de execução (a `libc.so.6` é a
   biblioteca C do upstream e mantém o nome original).
+
+### Rede e pacotes
+
+- O kernel sobe com a pilha TCP/IP e recebe endereço por DHCP
+  (`ip=dhcp` na linha de comando), usando a placa de rede do QEMU
+  (`-nic user,model=e1000`).
+- `librede.bib` usa essa pilha em espaço de usuário: descobre o IPv4
+  local, resolve nomes pelo DNS de `/configuracoes/rede` e faz GET HTTP e
+  HTTPS (com verificação de certificado).
+- `libpacote.bib` dá ao sistema o suporte a `.bop`: lê o manifesto,
+  calcula SHA-256, confere assinaturas Ed25519 e extrai o conteúdo
+  conferindo cada arquivo.
+- O comando `bop` do shell usa essas bibliotecas e os repositórios do
+  catálogo (`/configuracoes/catalogo.bop`): `bop buscar [texto]` baixa o
+  índice assinado pela internet para `/cache`, confere a assinatura com a
+  chave pública e lista os pacotes; `bop instalar <n>` baixa o pacote,
+  confere o hash contra o índice e instala (com confirmação s/n).
+- Download retomável: o que foi baixado fica em `<arquivo>.parte` e a
+  próxima tentativa pede só o restante (`Range`), com novas tentativas em
+  caso de queda de conexão.
+- Nenhum pacote fica embutido na imagem: tudo vem do repositório online.
 
 ### Servidor gráfico: `sergra`
 
@@ -217,7 +264,9 @@ programa separado `/programas/boinstall`, implementado em
 - particiona gravando uma MBR com uma partição FAT16 LBA ativa a partir
   de 1 MiB; o código MBR do SYSLINUX é embutido na compilação
   (`build/gerado/mbr_bin.h`);
-- clona o sistema em execução para a partição e ajusta o `syslinux.cfg`
+- clona o disco do sistema ao vivo (`BoLinux.img`, montado somente
+  leitura em `/imagem`) para a partição: o disco recebe o sistema padrão,
+  sem as alterações feitas na RAM pelo usuário, e ajusta o `syslinux.cfg`
   instalado para `root=/dev/sda1` (a VBR FAT recebe o início real da
   partição no campo de setores ocultos do BPB);
 - pede confirmação antes de qualquer escrita e nunca aceita o disco em
@@ -234,6 +283,12 @@ programa separado `/programas/boinstall`, implementado em
 | Decisão | Motivo |
 | --- | --- |
 | Sistema raiz na própria imagem FAT | Diretórios comuns, editáveis, sem initramfs ou empacotamento. |
+| Modo ao vivo em tmpfs com `pivot_root` | O `BoLinux.img` nunca é gravado: o sistema roda na RAM e as alterações somem ao reiniciar. |
+| Instalador clona a imagem padrão | O disco instalado recebe o sistema padrão, sem as alterações feitas na RAM. |
+| Rede com DHCP no kernel (`ip=dhcp`) | Endereço pronto no boot, sem cliente DHCP em espaço de usuário. |
+| Suporte a `.bop` em biblioteca do sistema | O formato é do BoLinux; comandos de usuário ficam para depois. |
+| HTTPS com OpenSSL trazido do compilador | O BoLinux não tem pilha TLS própria; as bibliotecas ficam em `/bib` como a libc. |
+| Pacotes só na internet | A imagem não engorda com pacotes e o mesmo repositório serve para todas as instalações. |
 | Sem initramfs (`CONFIG_BLK_DEV_INITRD=n`) | Nada para descompactar ou embutir; o disco é a raiz. |
 | Nomes em português no sistema (`/iniciar`, `/programas`, `/configuracoes`, `/dis`, `/info`) | Identidade própria; o `/dev` vazio permanece na imagem só porque o kernel o exige no boot. |
 | SYSLINUX em vez de bootloader próprio | Simples, maduro, BIOS-compatível e nativo em FAT. |
@@ -268,8 +323,9 @@ inglês:
 - Sem interface gráfica (apenas consoles de texto).
 - A raiz é FAT: não há permissões Unix, links simbólicos nem nós de
   dispositivo no disco (o `/dis` é devtmpfs em memória).
-- Alterações feitas no sistema em execução gravam na imagem; use
-  `desligar` para encerrar com segurança.
+- Alterações feitas no sistema em execução: no modo ao vivo ficam só na
+  RAM e somem ao reiniciar; no sistema instalado gravam no disco (use
+  `desligar` para encerrar com segurança).
 - O init reabre o terminal quando o shell termina.
 - O `boinstall` só oferece BIOS/MBR, uma partição FAT16 e assume que o
   disco instalado será `/dev/sda` no boot.

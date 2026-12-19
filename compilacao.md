@@ -32,7 +32,8 @@ O `compilar.sh` executa as seguintes etapas:
    árvore, com saída em `build/kernel/`.
 4. **Geração da imagem** - cria a imagem FAT com o tamanho real do conteúdo (montável
    diretamente), copia o sistema raiz inteiro para ela, coloca o kernel em
-   `/inicio/vmlinuz`, instala o `syslinux.cfg` e o SYSLINUX.
+   `/inicio/vmlinuz`, instala o `syslinux.cfg` e o SYSLINUX. Nenhum pacote
+   é embutido: o repositório é acessado pela internet.
 
 ## Configuração do kernel
 
@@ -44,11 +45,15 @@ O fragmento habilita apenas o essencial:
 
 - x86_64, SMP e multiusuário;
 - console serial (8250) e console de vídeo (VT/VGA);
+- rede TCP/IP (`CONFIG_NET`, `CONFIG_INET`, `CONFIG_PACKET`) com
+  endereço por DHCP (`CONFIG_IP_PNP`, `CONFIG_IP_PNP_DHCP`) e placas
+  e1000/e1000e/8139too/virtio-net;
 - disco IDE do QEMU e raiz FAT (`CONFIG_ATA`, `CONFIG_ATA_PIIX`,
   `CONFIG_BLK_DEV_SD`, `CONFIG_VFAT_FS`, `CONFIG_NLS_*`);
 - sem initramfs (`CONFIG_BLK_DEV_INITRD=n`);
-- `procfs` e `devtmpfs` (montados em `/info` e `/dis`) - e `sysfs`
-  habilitado no kernel (exigido pelo USB), mas não montado;
+- `procfs`, `devtmpfs` (montados em `/info` e `/dis`) e `tmpfs` (raiz em
+  RAM no modo ao vivo) - e `sysfs` habilitado no kernel (exigido pelo
+  USB), mas não montado;
 - ACPI (desligar/reiniciar) e PCI;
 - `CONFIG_DEVMEM` (sem `STRICT_DEVMEM`) e `CONFIG_X86_IOPL_IOPERM`, usados
   pelo `sergra` para acessar a memória de vídeo e as portas do VGA;
@@ -60,11 +65,13 @@ O fragmento habilita apenas o essencial:
 O `syslinux.cfg` passa ao kernel:
 
 ```
-console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=vfat rw rootwait=15 init=/iniciar
+console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=vfat ro rootwait=15 ip=dhcp init=/iniciar
 ```
 
-Ou seja: a própria imagem FAT é montada como sistema raiz e o PID 1 é o
-`/iniciar` que está nela. O `quiet` suprime as mensagens informativas do
+Ou seja: a própria imagem FAT é montada como sistema raiz, somente
+leitura, e o PID 1 é o `/iniciar` que está nela. No modo ao vivo o init
+copia o sistema para a RAM; no sistema instalado ele remonta a partição
+em leitura e escrita. O `quiet` suprime as mensagens informativas do
 kernel (como a calibração do TSC); avisos e erros continuam aparecendo.
 
 Para ver ou alterar a configuração final:

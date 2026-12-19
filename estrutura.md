@@ -16,9 +16,11 @@ BoLinux/
 │
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/               Fontes das bibliotecas do sistema (.bib)
-│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.1 Build 0.6.2026
+│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.1 Build 0.7.2026
 │   │   ├── terminal.h/.c         libterminal: modo bruto e leitura de teclas
 │   │   ├── grafica.h/.c          libgrafica: modo gráfico VGA/Bochs VBE
+│   │   ├── rede.h/.c            librede: endereço local, DNS e HTTP
+│   │   ├── pacote.h/.c          libpacote: pacotes .bop e SHA-256
 │   │   └── disco.h/.c            libdisco: discos, MBR e partições
 │   ├── init/
 │   │   └── init.c                Processo init (PID 1)
@@ -42,11 +44,13 @@ BoLinux/
 │           ├── reiniciar.c       reiniciar
 │           ├── sergra.c          sergra (executa /programas/sergra -bolsh)
 │           ├── sair.c            sair (encerra a janela do sergra; só dentro dela)
-│           └── boinstall.c       boinstall (executa /programas/boinstall)
+│           ├── boinstall.c       boinstall (executa /programas/boinstall)
+│           └── bop.c             bop (busca, lista e instala pacotes)
 │
 ├── raiz/                         Conteúdo do sistema raiz
 │   └── configuracoes/
-│       └── usuarios              Usuário super (nome:uid:gid:descrição)
+│       ├── usuarios              Usuário super (nome:uid:gid:descrição)
+│       └── rede                  Servidor de nomes (DNS) da librede
 │
 ├── wiki/                         Documentação
 │   ├── dependencias.md
@@ -70,11 +74,12 @@ BoLinux/
 ## Estrutura do sistema raiz (na imagem)
 
 Esta é a árvore que o `compilar.sh` monta em `build/arvore/` e copia para
-o `BoLinux.img`. O kernel monta a própria imagem FAT como raiz e executa
-`/iniciar`:
+o `BoLinux.img`. O kernel monta a própria imagem FAT como raiz, somente
+leitura, e executa `/iniciar`, que decide entre o modo ao vivo (raiz em
+RAM) e o modo instalado (raiz na partição do disco):
 
 ```
-/                            raiz do BoLinux (FAT, disco rígido virtual)
+/                            raiz do BoLinux (FAT; em RAM no modo ao vivo)
 ├── iniciar                  PID 1 (ELF dinâmico, init=/iniciar)
 ├── programas/
 │   ├── bolsh                shell interativo (ELF dinâmico)
@@ -87,15 +92,28 @@ o `BoLinux.img`. O kernel monta a própria imagem FAT como raiz e executa
 │   ├── libterminal.bib      terminal e teclado
 │   ├── libgrafica.bib       modo gráfico VGA/Bochs VBE
 │   ├── libdisco.bib         discos, MBR e partições
-│   └── libbolsh.bib         tabela e comandos do shell
+│   ├── libbolsh.bib         tabela e comandos do shell
+│   ├── librede.bib          rede: endereço local, DNS, HTTP e HTTPS
+│   ├── libpacote.bib        pacotes .bop, SHA-256 e assinaturas
+│   ├── libssl.so.3          TLS do OpenSSL (upstream, mantém o nome)
+│   ├── libcrypto.so.3       criptografia do OpenSSL (upstream)
+│   ├── libz.so.1            compressão (dependência do OpenSSL)
+│   └── libzstd.so.1         compressão (dependência do OpenSSL)
 ├── configuracoes/
-│   └── usuarios             super:0:0:Administrador do BoLinux
+│   ├── usuarios             super:0:0:Administrador do BoLinux
+│   ├── rede                 servidor-nomes = 10.0.2.3
+│   ├── catalogo.bop         repositórios de pacotes (URL e chave pública)
+│   ├── principal.publica.pem  chave pública do repositório
+│   └── ca-certificados.pem  certificados de segurança para HTTPS
+├── cache/                    índices e pacotes baixados da internet
 ├── inicio/
 │   └── vmlinuz              kernel
 ├── syslinux/                menu, módulos e configuração do bootloader
 ├── dev/                     vazio (exigência do kernel no boot)
-├── dis/                     devtmpfs: dispositivos (tty, disco...)
-└── info/                    procfs: processos e dados do kernel
+├── dis/                     ponto de montagem: devtmpfs (dispositivos)
+├── info/                    ponto de montagem: procfs (processos e kernel)
+├── memoria/                 (modo ao vivo) tmpfs com a raiz do sistema
+└── imagem/                  (modo ao vivo) BoLinux.img original, somente leitura
 ```
 
 Não há `/bin`, `/etc`, `/tmp`, `/var`, `/run` nem `/sys`, e não há
@@ -108,7 +126,7 @@ initramfs: o sistema raiz é o próprio conteúdo da imagem.
 | `build/kernel/arch/x86/boot/bzImage` | 1,7 MB | Kernel comprimido com a configuração BoLinux (sem initramfs). |
 | `build/bibliotecas/lib*.bib` | ~80 KB | Bibliotecas do sistema (extensão própria `.bib`), copiadas para `/bib` na imagem. |
 | `build/gerado/mbr_bin.h` | ~4 KB | Código MBR do SYSLINUX embutido no `boinstall` (gerado na compilação). |
-| `BoLinux.img` | ~7 MB | Imagem FAT com o sistema raiz completo, SYSLINUX e o kernel. |
+| `BoLinux.img` | 32 MiB | Imagem FAT com o sistema raiz completo, SYSLINUX e o kernel. |
 
 ## O que é fonte e o que é gerado
 

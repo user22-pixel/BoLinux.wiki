@@ -13,6 +13,7 @@ qemu-system-x86_64 \
     -m 256M \
     -drive file=BoLinux.img,format=raw,if=ide,index=0 \
     -drive file=disco-instalacao.img,format=raw,if=ide,index=1 \
+    -nic user,model=e1000 \
     -boot c \
     -nographic
 ```
@@ -22,12 +23,22 @@ qemu-system-x86_64 \
 | `-m 256M` | 256 MB de memória RAM para o BoLinux. |
 | `-drive file=BoLinux.img,...` | Usa a imagem de disco crua como disco IDE principal. |
 | `-drive file=disco-instalacao.img,...` | Segundo disco, para instalar o BoLinux com o `boinstall`. |
+| `-nic user,model=e1000` | Placa de rede virtual; o kernel recebe endereço por DHCP (10.0.2.15 na rede do QEMU). |
 | `-boot c` | Inicializa pelo disco rígido. |
 | `-nographic` | Console serial no terminal atual (sem janela gráfica). |
 
 O `disco-instalacao.img` (64 MiB) é criado apenas uma vez: se já existir,
 o `rodar.sh` nunca o apaga, recria ou redimensiona - o sistema instalado
 nele sobrevive entre execuções.
+
+### Modos de execução
+
+- **Ao vivo (`BoLinux.img`):** na inicialização o sistema inteiro é
+  copiado para a memória RAM. O `BoLinux.img` é montado somente leitura e
+  nunca é gravado: as alterações feitas no shell ficam só na RAM e somem
+  ao reiniciar. A imagem original continua acessível em `/imagem`.
+- **Instalado no disco:** iniciando pela partição instalada, as
+  alterações são gravadas no disco e sobrevivem ao reiniciar.
 
 ### Sair do QEMU
 
@@ -93,7 +104,7 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.1 Build 0.6.2026
+BoLinux v0.1 Build 0.7.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#
@@ -110,6 +121,8 @@ Digite `ajuda` para ver os comandos:
 | `sergra -bolsh` | Abre a janela gráfica com o `bolsh` dentro, em modo gráfico 1366×768 (o QEMU alinha para 1360×768). A janela pode ser movida arrastando a barra de título e redimensionada arrastando o canto inferior direito. O X da barra de título (ou o comando `sair`, ou Alt Gr) fecha a janela e volta ao texto. |
 | `sair` | Sai da janela do `sergra -bolsh`. Só existe dentro dela. |
 | `boinstall` | Instala o BoLinux em um disco: particiona, copia o sistema e deixa o disco inicializável (menus de terminal). |
+| `bop buscar [texto]` | Consulta o repositório do catálogo pela internet (HTTPS), valida o índice assinado e lista os pacotes numerados. `bop listar` lista todos. |
+| `bop instalar <n>` | Baixa e instala o pacote de número n (o mesmo número do `bop buscar`), pedindo confirmação (`s` = sim, `n` = não); ao final, avisa que as alterações só aparecem após reiniciar e pergunta se deseja reiniciar agora. |
 
 Os demais comandos (`listar`, `ler`, `cd`, `memoria` etc.) serão
 introduzidos em builds futuras.
@@ -134,7 +147,8 @@ esquerda e a configuração da opção selecionada à direita, sem cores):
 - **[ ] Kernel**: seleciona um kernel existente em `/inicio`.
 - **Instalar**: mostra o resumo e pede confirmação. Depois:
   1. grava a MBR com uma partição FAT16 ativa (a partir de 1 MiB);
-  2. clona o sistema em execução para a partição;
+  2. clona o disco do sistema ao vivo para a partição (sistema padrão,
+     sem as alterações feitas na RAM);
   3. ajusta o `syslinux.cfg` instalado para `root=/dev/sda1`.
 - **Sair**.
 
