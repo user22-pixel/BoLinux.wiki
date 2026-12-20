@@ -9,7 +9,7 @@ Veja [visao-geral.md](visao-geral.md).
 
 ## Qual é a versão atual?
 
-**BoLinux v0.1 - Build 0.10.2026**. A versão fica em
+**BoLinux v0.2 - Build 0.11.2026**. A versão fica em
 `sistema/biblioteca/versao.h` e aparece no menu do bootloader, na tela do
 init, no shell e na documentação.
 
@@ -109,14 +109,20 @@ em `/configuracoes/rede` e HTTP/HTTPS em espaço de usuário. É o que o
 
 ## Roda em outros emuladores além do QEMU?
 
-Sim, em qualquer ambiente que emule um PC com BIOS e disco IDE/SATA:
+Sim, em qualquer ambiente que emule um PC com firmware **UEFI**:
 
-- **VirtualBox** (firmware BIOS, disco IDE ou SATA/AHCI) - testado;
-- **Limbo PC Emulator** e outros emuladores baseados em QEMU;
-- **pendrive/hardware real** via `dd` (modo BIOS).
+- **QEMU** com OVMF - o ambiente padrão do projeto;
+- **VirtualBox** com firmware EFI, disco IDE ou SATA/AHCI - testado;
+- **Limbo PC Emulator** e outros emuladores baseados em QEMU com UEFI;
+- **hardware real**: pendrive ou disco interno SATA/USB/NVMe. O
+  `boinstall` grava a ESP com `/EFI/BOOT/BOOTX64.EFI` (BoIniciar) e a raiz
+  é encontrada por `PARTUUID`.
 
-Não há suporte a UEFI, e o BoLinux precisa ser o primeiro disco
-(`/dev/sda`). Passos detalhados em [execucao.md](execucao.md#outros-emuladores-e-hipervisores).
+O firmware precisa ser UEFI - o BoIniciar é um aplicativo EFI e BIOS
+legado não é suportado. A raiz é encontrada por `PARTUUID`, então o
+BoLinux funciona em qualquer disco (SATA, USB, NVMe) e ordem de boot.
+Passos detalhados em
+[execucao.md](execucao.md#outros-emuladores-e-hipervisores).
 
 ## Tem login/multiusuário?
 
@@ -137,16 +143,17 @@ instalado entre execuções do QEMU.
 
 ## Limitações
 
-Resumo da v0.1 (lista completa em
-[arquitetura.md](arquitetura.md#limitações-conhecidas-da-v01)):
+Resumo da v0.2 (lista completa em
+[arquitetura.md](arquitetura.md#limitações-conhecidas-da-v02)):
 
 - sem login/multiusuário;
 - sem pipes, redirecionamento ou variáveis no shell;
 - sem interface gráfica além da janela do `sergra`;
-- raiz UltraFS com permissões e links, mas o driver da v0.1 não tem mmap
+- raiz UltraFS com permissões e links, mas o driver da v0.2 não tem mmap
   de escrita, ACLs nem xattrs (`/dis` é `devtmpfs` em memória);
-- instalador só BIOS/MBR, uma partição (expandida na instalação),
-  assumindo `/dev/sda` no boot;
+- instalador grava MBR com ESP (16 MiB) + UltraFS (expandido na
+  instalação); boot UEFI por `/EFI/BOOT/BOOTX64.EFI` e raiz por
+  `PARTUUID`;
 - alterações no modo ao vivo somem ao reiniciar (por projeto).
 
 ## Como contribuir ou mexer no código?

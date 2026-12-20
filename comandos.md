@@ -67,7 +67,7 @@ fora dela, `sair` não aparece. Cada comando só existe onde faz sentido.
 ### `limpar`
 
 Limpa a tela e reexibe a identificação da distribuição
-(`BoLinux v0.1 Build 0.10.2026`).
+(`BoLinux v0.2 Build 0.11.2026`).
 
 ### `desligar` / `reiniciar`
 
@@ -95,7 +95,7 @@ encerrado com `Ctrl+A` e depois `X`.
 
 - Executa `/programas/boinstall` com os argumentos dados.
 - Ao sair do instalador, a tela é limpa e a identificação do BoLinux
-  (`BoLinux v0.1 Build 0.10.2026`) volta a aparecer com o prompt.
+  (`BoLinux v0.2 Build 0.11.2026`) volta a aparecer com o prompt.
 - Só funciona no sistema ao vivo (`BoLinux.img`); se o BoLinux já está
   instalado no disco, o comando se recusa a abrir.
 - Veja [instalador.md](instalador.md).
@@ -104,7 +104,7 @@ encerrado com `Ctrl+A` e depois `X`.
 
 | Uso | Efeito |
 | --- | --- |
-| `bop listar` | Baixa o índice assinado do repositório, valida a assinatura e lista os pacotes (numerados), um por linha: número, nome, versão e descrição. Arquitetura e data aparecem na confirmação do `bop instalar`. |
+| `bop listar` | Baixa o índice assinado do repositório, valida a assinatura e lista os pacotes (numerados), um por linha: número, nome, versão, build (`build 0.11.2026`) e descrição. Arquitetura e data aparecem na confirmação do `bop instalar`. |
 | `bop instalar <n>` | Instala o pacote de número n (o mesmo número do `bop listar`), mostrando a build e a data/hora (padrão brasileiro) e pedindo confirmação (`s` = sim, `n` = não); usa o pacote do cache quando o hash confere, senão baixa, confere o hash contra o índice, extrai em `/` e oferece reiniciar. |
 
 Um subcomando ausente ou inválido gera a mesma mensagem padrão do shell

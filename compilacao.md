@@ -30,13 +30,17 @@ O `compilar.sh` executa as seguintes etapas:
    árvore, com saída em `build/kernel/`.
 4. **Compilação do bootloader** - compila o `BoIniciar` (`BoIniciar/`)
    para `BoIniciar.efi`, o bootloader próprio do BoLinux.
-5. **Geração da imagem** - grava o sistema raiz inteiro em um único volume
+5. **Geração da imagem** - grava o sistema raiz inteiro em um volume
    UltraFS, com o kernel em `/inicio/vmlinuz`, o bootloader em
-   `/inicio/BoIniciar.efi` e o menu em `/inicio/boiniciar.conf`. O UltraFS
-   é recortado para o tamanho exato do conteúdo
-   (`ultrafs-expandir --exato`), sem espaço vazio. Nenhuma área FAT e
-   nenhuma tabela de partições: a imagem é o volume UltraFS inteiro.
-   Nenhum pacote é embutido: o repositório é acessado pela internet.
+   `/inicio/BoIniciar.efi`, o menu em `/inicio/boiniciar.conf` e o
+   marcador do modo ao vivo em `/inicio/ao-vivo`. O UltraFS é recortado
+   para o tamanho exato do conteúdo (`ultrafs-expandir --exato`), sem
+   espaço vazio. Uma ESP FAT16 de 16 MiB (com
+   `/EFI/BOOT/BOOTX64.EFI` = BoIniciar.efi, via `mkfs.vfat` +
+   `mmd`/`mcopy`) é gravada na primeira partição, e o UltraFS na segunda:
+   `BoLinux.img` é um disco UEFI completo (MBR), usado tanto pelo QEMU
+   quanto por `dd` em pendrive/hardware real. Nenhum pacote é embutido:
+   o repositório é acessado pela internet.
 
 ## Configuração do kernel
 
@@ -52,7 +56,8 @@ O fragmento habilita apenas o essencial:
   endereço por DHCP (`CONFIG_IP_PNP`, `CONFIG_IP_PNP_DHCP`) e placas
   e1000/e1000e/8139too/virtio-net;
 - disco IDE do QEMU e raiz UltraFS (`CONFIG_ATA`, `CONFIG_ATA_PIIX`,
-  `CONFIG_BLK_DEV_SD`, `CONFIG_ULTRAFS_FS`);
+  `CONFIG_BLK_DEV_SD`, `CONFIG_ULTRAFS_FS`) e NVMe (`CONFIG_NVME_CORE`,
+  `CONFIG_BLK_DEV_NVME`) para o disco interno de notebooks;
 - inicialização UEFI (`CONFIG_EFI`, `CONFIG_EFI_STUB`) e console no
   framebuffer da UEFI (`CONFIG_FB`, `CONFIG_FB_EFI`,
   `CONFIG_FRAMEBUFFER_CONSOLE`);

@@ -1,4 +1,4 @@
-# Arquitetura do BoLinux v0.1
+# Arquitetura do BoLinux v0.2
 
 ## Visão geral
 
@@ -11,17 +11,17 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
  Firmware (UEFI/OVMF)
         │
         ▼
- BoIniciar (UEFI) ─────── menu "BoLinux v0.1 Build 0.10.2026"
+ BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.11.2026"
         │                 lê /inicio/vmlinuz do UltraFS
         ▼
  Kernel Linux 7.3.9-BoLinux
-        │  monta o UltraFS (/dev/sda) como raiz, somente leitura
+        │  monta o UltraFS (ao vivo: /dev/sda; instalado: PARTUUID) como raiz
         │  configura a rede por DHCP (ip=dhcp)
         │  executa init=/iniciar
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.1 Build 0.10.2026"
+        │  exibe "BoLinux v0.2 Build 0.11.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -32,16 +32,20 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
 ### Bootloader: BoIniciar
 
 - Bootloader próprio do BoLinux (`BoIniciar/`), escrito do zero em C sobre
-  UEFI x86-64 - sem SYSLINUX, sem FAT e sem outro bootloader.
+  UEFI x86-64 - sem SYSLINUX e sem outro bootloader.
 - O firmware UEFI (OVMF no QEMU) carrega `BoIniciar.efi`; no QEMU ele é
-  entregue pelo mecanismo de kernel (`-kernel`, via fw_cfg), sem nenhuma
-  partição FAT. Em hardware real, o firmware precisa carregar o `.efi` como
-  qualquer aplicativo UEFI (ESP do firmware ou embutido no firmware).
+  entregue pelo mecanismo de kernel (`-kernel`, via fw_cfg). Em hardware
+  real, ou no disco instalado, é carregado da ESP como
+  `/EFI/BOOT/BOOTX64.EFI` (o instalador grava a ESP; sem entrada NVRAM).
 - O BoIniciar localiza o volume UltraFS pelos protocolos de bloco da UEFI,
   monta-o somente para leitura e lê o kernel diretamente dele.
+- Quando o UltraFS está numa partição, o BoIniciar lê o número/GUID do
+  caminho de dispositivo UEFI e troca o `root=` da linha de comando por
+  `root=PARTUUID=...`: o kernel acha a raiz em qualquer disco (SATA, USB,
+  NVMe) e em qualquer ordem de enumeração.
 - O menu reproduz a aparência do menu clássico do SYSLINUX (caixa azul,
   título em ciano, barra de seleção branca e contagem regressiva) e exibe o
-  título `BoLinux` e a entrada visível `BoLinux v0.1 Build 0.10.2026`.
+  título `BoLinux` e a entrada visível `BoLinux v0.2 Build 0.11.2026`.
 - A entrada visível é apenas informativa e desativada: Enter não inicia
   nada. A entrada real é oculta e iniciada ao fim da contagem de 3
   segundos, que é absoluta: nenhuma tecla a cancela.
@@ -69,15 +73,15 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
 - Árvore montada em `build/arvore/` e gravada no UltraFS dentro do
   `BoLinux.img`, diretamente acessível e editável, sem empacotamento ou
   compactação.
-- O kernel monta o UltraFS como raiz
-  (`root=/dev/sda rootfstype=ultrafs ro`), sem initramfs.
+- O kernel monta o UltraFS como raiz (`root=/dev/sda` ao vivo ou
+  `root=PARTUUID=...` instalado, `rootfstype=ultrafs`), sem initramfs.
 - **Modo ao vivo (`BoLinux.img`):** o `/iniciar` copia toda a árvore para
   um `tmpfs` e troca a raiz para a memória RAM (`pivot_root`). A imagem
   original fica montada somente leitura em `/imagem`. Nada é gravado no
   disco e as alterações somem ao reiniciar.
-- **Sistema instalado:** a raiz é a partição do disco (`/dev/sda1`); o
-  `/iniciar` remonta a partição em leitura e escrita e as alterações
-  persistem entre reinicializações.
+- **Sistema instalado:** a raiz é a segunda partição do disco (a primeira é
+  a ESP), localizada por `PARTUUID`; o `/iniciar` remonta a partição em
+  leitura e escrita e as alterações persistem entre reinicializações.
 - Estrutura:
 
   ```
@@ -277,12 +281,15 @@ programa separado `/programas/boinstall`, implementado em
 - opções do menu principal: Configuração de disco, Gerenciador de
   inicialização (BoIniciar, o bootloader UEFI do BoLinux), Kernel (um
   kernel existente em `/inicio`) e Instalar;
-- particiona gravando uma MBR com uma partição Linux a partir de 1 MiB,
-  sem código de boot (a inicialização é do firmware UEFI);
-- clona o disco do sistema ao vivo (`BoLinux.img`, montado somente
-  leitura em `/imagem`) para a partição: o disco recebe o sistema padrão,
-  sem as alterações feitas na RAM pelo usuário, e ajusta o
-  `/inicio/boiniciar.conf` instalado para `root=/dev/sda1` e `rw`;
+- particiona gravando uma MBR com a ESP (16 MiB, tipo `0xEF`) e a
+  partição Linux a partir de 17 MiB, sem código de boot (a inicialização
+  é do firmware UEFI);
+- grava a ESP com o conteúdo da ESP do sistema em execução (FAT com
+  `/EFI/BOOT/BOOTX64.EFI`) e
+  clona o disco do sistema ao vivo (`BoLinux.img`, montado somente
+  leitura em `/imagem`) para a segunda partição: o disco recebe o sistema
+  padrão, sem as alterações feitas na RAM pelo usuário, e ajusta o
+  `/inicio/boiniciar.conf` instalado para `root=/dev/sdX2` e `rw`;
 - depois da cópia, executa `ultrafs-expandir` na partição: o UltraFS
   cresce até ocupar todo o espaço real do disco (na imagem ele tem o
   tamanho exato do conteúdo);
@@ -332,7 +339,7 @@ inglês:
 - logs do kernel Linux;
 - mensagens do firmware UEFI.
 
-## Limitações conhecidas da v0.1
+## Limitações conhecidas da v0.2
 
 - Sem rede ou gerenciador de pacotes.
 - Sem login/multiusuário: o usuário `super` entra direto no shell.
@@ -340,15 +347,17 @@ inglês:
 - As bibliotecas usam o formato ELF do glibc: o carregador e a
   `libc.so.6` ficam em `/bib` junto das bibliotecas `.bib`.
 - Sem interface gráfica (apenas consoles de texto).
-- O UltraFS guarda permissões Unix e links simbólicos; o driver da v0.1
+- O UltraFS guarda permissões Unix e links simbólicos; o driver da v0.2
   não oferece mmap de escrita, ACLs nem xattrs (o `/dis` é devtmpfs em
   memória).
 - Alterações feitas no sistema em execução: no modo ao vivo ficam só na
   RAM e somem ao reiniciar; no sistema instalado gravam no disco (use
   `desligar` para encerrar com segurança).
 - O init reabre o terminal quando o shell termina.
-- O `boinstall` grava uma única partição UltraFS (expandida na instalação)
-  e assume que o disco instalado será `/dev/sda1` no boot.
+- O `boinstall` grava a ESP (16 MiB) e uma partição UltraFS expandida na
+  instalação; o BoIniciar passa `root=PARTUUID=`, então o disco instalado
+  pode ser SATA, USB ou NVMe, em qualquer ordem de boot.
 - O firmware UEFI precisa carregar o `BoIniciar.efi`: no QEMU isso é feito
-  pelo mecanismo `-kernel`; em hardware real, pela ESP do firmware ou com
-  o bootloader embutido no firmware.
+  pelo mecanismo `-kernel`; em hardware real, pela ESP (gravada pelo
+  instalador como `/EFI/BOOT/BOOTX64.EFI`) ou com o bootloader embutido no
+  firmware.

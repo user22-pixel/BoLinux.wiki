@@ -29,14 +29,21 @@ Menu de terminal monocromático (sem cores), no estilo do archinstall:
 
 ## O que a instalação faz
 
-1. **Particiona** gravando uma MBR com uma partição Linux a partir de
-   1 MiB (sem código de boot: a inicialização é do firmware UEFI).
-2. **Clona o disco do sistema ao vivo** (`BoLinux.img`, montado somente
-   leitura em `/imagem`) para a partição: o disco recebe o sistema
-   padrão (volume UltraFS), sem as alterações feitas na RAM.
-3. **Ajusta a inicialização:** o `/inicio/boiniciar.conf` instalado passa
-   a usar `root=/dev/sda1` e `rw`.
-4. **Expande o UltraFS** para toda a partição (`ultrafs-expandir`), para o
+1. **Particiona** gravando uma MBR com duas partições a partir de 1 MiB
+   (sem código de boot: a inicialização é do firmware UEFI):
+   - **ESP** (tipo `0xEF`, 16 MiB) para o bootloader;
+   - **Linux** (tipo `0x83`) para o sistema UltraFS.
+2. **Grava a ESP** com o conteúdo da ESP do sistema em execução (FAT com
+   `/EFI/BOOT/BOOTX64.EFI`, que é o BoIniciar): o firmware UEFI inicia o
+   disco pelo caminho padrão, sem precisar de entrada na NVRAM.
+3. **Clona o disco do sistema ao vivo** (`BoLinux.img`, montado somente
+   leitura em `/imagem`) para a segunda partição: o disco recebe o
+   sistema padrão (volume UltraFS), sem as alterações feitas na RAM.
+4. **Ajusta a inicialização:** o `/inicio/boiniciar.conf` instalado passa
+   a usar `root=/dev/sdX2` (a segunda partição) e `rw`. No boot, o
+   BoIniciar troca o `root=` pelo `PARTUUID` da partição onde achou o
+   UltraFS.
+5. **Expande o UltraFS** para toda a partição (`ultrafs-expandir`), para o
    sistema usar todo o espaço do disco em vez de ficar no tamanho exato
    da imagem.
 
@@ -56,14 +63,13 @@ boinstall --automatico /dev/sdb
 
 ## Limitações desta versão
 
-- Uma única partição UltraFS (UEFI).
-- O firmware UEFI precisa carregar o `BoIniciar.efi` (no QEMU, pelo
-  mecanismo `-kernel`; em hardware real, pela ESP do firmware).
-- O instalador não grava o bootloader em uma ESP: o disco instalado é
-  lido pelo BoIniciar quando o firmware o carrega.
+- Duas partições no disco instalado: ESP (16 MiB, FAT) + UltraFS (UEFI).
+- O firmware UEFI carrega `/EFI/BOOT/BOOTX64.EFI` da ESP gravada pelo
+  instalador (no QEMU, também funciona pelo mecanismo `-kernel`).
 - Sem LVM, criptografia ou outros sistemas de arquivos.
-- O disco instalado deve ser o primeiro no boot (`/dev/sda`), pois a
-  configuração aponta para `/dev/sda1`.
+- O disco instalado não precisa ser o primeiro no boot: o BoIniciar passa
+  ao kernel o `root=PARTUUID=`, então a posição/disco (SATA, USB, NVMe)
+  não importa.
 
 ## Testando a instalação no QEMU
 

@@ -1,20 +1,22 @@
 # Modo ao vivo x sistema instalado
 
 O BoLinux pode rodar de duas formas, e o `/iniciar` decide qual delas usar
-no boot olhando o tipo da raiz montada:
+no boot olhando o marcador `/inicio/ao-vivo`:
 
 | Modo | Raiz | Alterações |
 | --- | --- | --- |
-| **Ao vivo** (`BoLinux.img`) | Disco inteiro (UltraFS) → copiado para tmpfs | Só na RAM; somem ao reiniciar |
-| **Instalado** | Partição do disco (`/dev/sda1`) | Gravadas no disco; persistem |
+| **Ao vivo** (`BoLinux.img`) | Partição UltraFS da imagem → copiada para tmpfs | Só na RAM; somem ao reiniciar |
+| **Instalado** | Partição do disco (por `PARTUUID`) | Gravadas no disco; persistem |
 
-A decisão vem de `disco_raiz_eh_particao()` (`sistema/biblioteca/disco.c`).
+A decisão vem de `disco_sistema_ao_vivo()` (`sistema/biblioteca/disco.c`):
+a imagem gerada pelo `compilar.sh` traz `/inicio/ao-vivo`, e o instalador
+remove esse marcador do sistema copiado para o disco.
 
 ## Modo ao vivo: o sistema inteiro na RAM
 
 Quando o kernel monta o UltraFS da imagem como raiz
-(`root=/dev/sda rootfstype=ultrafs`), o `/iniciar` entende que está
-rodando ao vivo:
+(`root=PARTUUID=... rootfstype=ultrafs`) e o marcador existe, o
+`/iniciar` entende que está rodando ao vivo:
 
 1. monta um `tmpfs` em `/memoria`;
 2. copia recursivamente toda a árvore do sistema para ele, preservando
@@ -39,8 +41,8 @@ init avisa e continua direto da imagem, também sem gravar no disco.
 
 ## Sistema instalado: raiz na partição
 
-Quando a raiz já é uma partição (`root=/dev/sda1`), o BoLinux está
-instalado no disco:
+Quando a raiz já é uma partição (`root=PARTUUID=...`, ou `/dev/sdX2` no
+conf), o BoLinux está instalado no disco:
 
 - o init remonta a raiz em leitura e escrita (o BoIniciar inicia
   somente leitura);
@@ -49,9 +51,9 @@ instalado no disco:
 
 ## O instalador e os dois modos
 
-O `boinstall` só funciona no sistema **ao vivo**: ele clona a imagem
-padrão (`BoLinux.img`, em `/imagem`) para a partição do disco, sem as
-alterações feitas na RAM. O disco instalado recebe o sistema original, e
+O `boinstall` só funciona no sistema **ao vivo**: ele copia o sistema
+padrão (a partição UltraFS da imagem, montada em `/imagem`) e a ESP para o
+disco, sem as alterações feitas na RAM. O disco instalado recebe o sistema original, e
 não o que você mudou na sessão ao vivo. Veja
 [instalador.md](instalador.md).
 

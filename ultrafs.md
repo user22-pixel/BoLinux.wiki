@@ -27,14 +27,16 @@ ferramentas, driver do kernel, testes e documentação detalhada
 
 ## Como o BoLinux usa
 
-A imagem `BoLinux.img` é um único volume UltraFS com todo o sistema,
-sem tabela de partições e sem área FAT: o BoIniciar, o bootloader próprio
-do BoLinux, lê o kernel diretamente do UltraFS.
+A imagem `BoLinux.img` é um disco UEFI (MBR): ESP FAT na primeira
+partição e um volume UltraFS com todo o sistema na segunda. O BoIniciar,
+o bootloader próprio do BoLinux, lê o kernel diretamente do UltraFS.
 
 O kernel monta o UltraFS com `rootfstype=ultrafs` (o `offset=` existe
 para volumes que não começam no início do dispositivo). No sistema
-instalado a raiz é a partição (`root=/dev/sda1`) e o `boinstall` expande o
-UltraFS até o fim dela.
+instalado a raiz é a segunda partição do disco, encontrada por
+`PARTUUID`, e o `boinstall` expande o UltraFS até o fim dela. A primeira
+partição é a ESP (FAT), usada apenas pelo firmware para carregar o
+BoIniciar.
 
 A imagem é gerada no tamanho exato do conteúdo (sem espaço vazio no fim).
 O `disco-instalacao.img` não é alterado - o instalador grava no destino

@@ -45,7 +45,7 @@ página do assunto ([compilacao.md](compilacao.md),
 | --- | --- | --- |
 | `boinstall` se recusa a abrir | BoLinux já instalado no disco | Use o sistema ao vivo (`BoLinux.img`) ([instalador.md](instalador.md)). |
 | Disco de destino não aparece | Disco em uso | O instalador recusa o disco em execução; escolha outro. |
-| Sistema instalado não inicia | Disco não é o primeiro no boot | A configuração aponta para `/dev/sda1`: ponha o disco como primeiro ([instalador.md](instalador.md)). |
+| Sistema instalado não inicia | Firmware não encontrou o bootloader | A ESP precisa ter `/EFI/BOOT/BOOTX64.EFI`: reinstale com o `boinstall` ou copie o `BoIniciar.efi` para a ESP ([instalador.md](instalador.md)). |
 | `disco-instalacao.img` foi apagado | - | Ele é recriado no próximo `rodar.sh`, mas o sistema instalado se perdeu. Nunca o apague manualmente. |
 
 ## Rede e pacotes (`bop`)
@@ -57,7 +57,7 @@ página do assunto ([compilacao.md](compilacao.md),
 | `assinatura não encontrada no repositório` | `indice.bop.assinatura` ausente na URL | Verifique o repositório configurado. |
 | `o hash do pacote não confere com o índice` | Download corrompido | O `bop` descarta e tenta mais uma vez; repita o comando. |
 | `número inválido` | Pacote fora da listagem | Rode `bop listar` e use um número da lista. |
-| DNS não resolve | Servidor de nomes errado | Ajuste `/configuracoes/rede` (no QEMU, `10.0.2.3`). |
+| DNS não resolve | Servidor de nomes errado | O `bop` usa primeiro o DNS do DHCP (`/info/net/pnp`); em máquina real confira o roteador. O de `/configuracoes/rede` é a alternativa. |
 | Download interrompido | Queda de conexão | Rode de novo: o `.parte` é retomado com `Range`. |
 
 ## Interface gráfica
@@ -75,10 +75,20 @@ página do assunto ([compilacao.md](compilacao.md),
 | --- | --- | --- |
 | A VirtualBox não abre a imagem crua | Formato não aceito | Converta: `VBoxManage convertfromraw BoLinux.img BoLinux.vdi --format VDI` ([execucao.md](execucao.md#outros-emuladores-e-hipervisores)). |
 | Tela preta ou "FATAL: No bootable medium found" | Firmware sem o BoIniciar ou disco não anexado | Use firmware UEFI com o `BoIniciar.efi` carregado e anexe o disco como IDE ou SATA. |
-| Kernel não encontra a raiz | BoLinux não é o primeiro disco | A raiz é `/dev/sda`: remova outros discos ou deixe o BoLinux como primeiro. |
+| Kernel não encontra a raiz | Imagem crua usada sem instalar, com outro disco à frente | Ao vivo, a raiz é `/dev/sda`: remova outros discos ou deixe o BoLinux como primeiro. Instalado, a raiz vem do `PARTUUID` e qualquer disco serve. |
 | Sem rede na VirtualBox | Modelo de placa não suportado | Use Intel PRO/1000 (e1000), PCnet, RTL8139 ou virtio-net. |
 | Sem rede no Limbo | Modelo de placa não suportado | Use NE2000, PCnet, RTL8139, e1000 ou virtio-net. |
 | A janela do `sergra` não abre | Falta o Bochs VBE do QEMU | O console de texto continua funcionando; use QEMU ou Limbo para o `sergra`. |
+
+## Hardware real (notebook)
+
+| Sintoma | Causa provável | Solução |
+| --- | --- | --- |
+| `sergra` diz que não pode entrar no modo de vídeo | O `sergra` usa VGA/Bochs VBE, que não existe em UEFI real | Use o console de texto; o gráfico é suportado no QEMU. |
+| Rede cabeada sem conexão (`bop listar` falha) | Driver da placa ausente no kernel | Identifique a placa (`lspci`) e habilite o driver no fragmento (RTL8111/8168 = `r8169`). |
+| `reiniciar` não reinicia ou demora | Reset ACPI/EFI do firmware | Desligue pelo botão; em investigação. |
+| Letras piscando ao digitar | Redesenho da linha inteira no framebuffer lento | Corrigido: o shell ecoa só o caractere digitado no fim da linha. |
+| Boot trava antes do menu | Firmware/driver UEFI | Leia `BOINICIAR.LOG` na ESP do pendrive: ele mostra a última etapa. |
 
 ## Diagnóstico rápido
 

@@ -64,10 +64,12 @@ terminais independentes no console de vídeo (tty1) e no console serial
 
 ## Outros emuladores e hipervisores
 
-A imagem é um volume UltraFS puro, sem tabela de partições e sem área FAT.
-O firmware precisa ser **UEFI** e carregar o `BoIniciar.efi` (o bootloader
-entende o UltraFS). O BoLinux precisa ser o **primeiro disco** do
-ambiente, pois a raiz é procurada em `/dev/sda`.
+A imagem é um disco UEFI: MBR com uma **ESP FAT mínima** (o BoIniciar em
+`/EFI/BOOT/BOOTX64.EFI`) e o volume UltraFS com o sistema. O firmware
+precisa ser **UEFI** e carrega o `BoIniciar.efi` da ESP (o bootloader
+entende o UltraFS). O BoIniciar localiza o UltraFS na segunda partição e
+passa ao kernel o `root=PARTUUID=`, então qualquer disco serve (SATA,
+USB, NVMe) e ele não precisa ser o primeiro.
 
 ### VirtualBox
 
@@ -111,23 +113,43 @@ O Limbo é baseado no QEMU, então usa as mesmas peças que ele:
 
 ### Pendrive ou hardware real
 
-A imagem é um volume UltraFS puro e pode ser gravada direto em um disco ou
-pendrive:
+A `BoLinux.img` é um disco com tabela MBR, uma **ESP FAT mínima**
+(16 MiB, com `/EFI/BOOT/BOOTX64.EFI` = BoIniciar) e o volume UltraFS com o
+sistema - a mesma imagem do QEMU serve para pendrive/hardware real:
 
 ```bash
+# troque /dev/sdX pelo pendrive certo - todo o conteúdo será apagado
 sudo dd if=BoLinux.img of=/dev/sdX bs=4M conv=fsync status=progress
 ```
 
-> **Atenção:** troque `/dev/sdX` pelo dispositivo certo - todo o conteúdo
-> dele será apagado. Prefira um pendrive.
+> **Atenção:** troque `/dev/sdX` pelo dispositivo certo. Prefira um
+> pendrive.
 
-A inicialização em hardware real é por **UEFI**. A especificação UEFI exige
-que o firmware carregue o aplicativo de boot de uma ESP (partição FAT do
-firmware): copie `BoIniciar.efi` (de `BoIniciar/bin/` ou de
-`/inicio/BoIniciar.efi` dentro do UltraFS) para a ESP do computador e
-registre-o no firmware (por exemplo, com `bcfg` no shell UEFI). O BoIniciar
-então encontra o UltraFS no disco e inicia o BoLinux - o UltraFS em si não
-depende de FAT.
+A inicialização em hardware real é por **UEFI**: o firmware carrega o
+aplicativo de boot da ESP (o caminho padrão `\EFI\BOOT\BOOTX64.EFI` não
+precisa de entrada na NVRAM). O BoIniciar localiza o UltraFS na segunda
+partição e o kernel a monta por `PARTUUID` - o disco não precisa ser o
+primeiro e pode ser USB, SATA ou NVMe. Para instalar no disco interno,
+use o `boinstall` ([instalador.md](instalador.md)); ele grava a mesma
+estrutura (ESP + UltraFS) no destino.
+
+### Hardware real testado
+
+O BoLinux foi iniciado por pendrive UEFI em um **notebook Samsung
+750XGK** (Intel Raptor Lake-P, disco NVMe, 8 GB de RAM). Funciona: boot
+pelo firmware, menu do BoIniciar, kernel, console de vídeo UEFI e shell.
+
+Limitações observadas nesse hardware:
+
+| Item | Situação |
+| --- | --- |
+| `sergra` (interface gráfica) | Não inicia: ele usa VGA/Bochs VBE, que não existe em UEFI real (só no QEMU). Use o console de texto. |
+| Rede cabeada | Requer o driver da placa - RTL8111/8168 usa `r8169` (habilitado no kernel). |
+| Wi-Fi | Não suportado (sem firmware/módulos). |
+| `reiniciar` / `desligar` | Dependem do reset ACPI/EFI do firmware; podem demorar. Em investigação. |
+
+Se o firmware travar antes do menu, o BoIniciar grava um diagnóstico em
+`BOINICIAR.LOG` na ESP do pendrive.
 
 ## Pelo VS Code
 
@@ -145,20 +167,21 @@ A tarefa padrão de build (executada por `Ctrl+Shift+B`) é
 
 ## Abrir a imagem no gerenciador de arquivos
 
-O `BoLinux.img` é um único volume UltraFS, sem tabela de partições e sem
-área FAT. Use as ferramentas do projeto direto na imagem:
+O `BoLinux.img` é um disco MBR: ESP FAT na primeira partição e o volume
+UltraFS na segunda, a partir de 17 MiB (`17825792` bytes). Use as
+ferramentas do projeto com `--deslocamento`:
 
 ```bash
-UltraFS/bin/ultrafs ls -l BoLinux.img /
-UltraFS/bin/ultrafs ls -l BoLinux.img /inicio
-UltraFS/bin/ultrafs cat BoLinux.img /configuracoes/usuarios
-UltraFS/bin/fsck.ultrafs BoLinux.img
+UltraFS/bin/ultrafs --deslocamento 17825792 ls -l BoLinux.img /
+UltraFS/bin/ultrafs --deslocamento 17825792 ls -l BoLinux.img /inicio
+UltraFS/bin/ultrafs --deslocamento 17825792 cat BoLinux.img /configuracoes/usuarios
+UltraFS/bin/fsck.ultrafs --deslocamento 17825792 BoLinux.img
 ```
 
 Também é possível montá-lo com o kernel do BoLinux (driver UltraFS):
 
 ```bash
-sudo mount -t ultrafs -o loop BoLinux.img /mnt/BoLinux
+sudo mount -t ultrafs -o loop,offset=17825792 BoLinux.img /mnt/BoLinux
 sudo umount /mnt/BoLinux
 ```
 
@@ -171,7 +194,7 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.1 Build 0.10.2026
+BoLinux v0.2 Build 0.11.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#
@@ -224,11 +247,12 @@ esquerda e a configuração da opção selecionada à direita, sem cores):
   o bootloader do BoLinux.
 - **[ ] Kernel**: seleciona um kernel existente em `/inicio`.
 - **Instalar**: mostra o resumo e pede confirmação. Depois:
-  1. grava a MBR com uma partição Linux (a partir de 1 MiB);
-  2. clona o disco do sistema ao vivo para a partição (sistema padrão,
-     sem as alterações feitas na RAM);
-  3. ajusta o `/inicio/boiniciar.conf` instalado para `root=/dev/sda1`
-     e `rw`.
+  1. grava a MBR com a ESP (16 MiB) e a partição Linux;
+  2. grava a ESP com o BoIniciar (`/EFI/BOOT/BOOTX64.EFI`);
+  3. clona o disco do sistema ao vivo para a segunda partição (sistema
+     padrão, sem as alterações feitas na RAM);
+  4. ajusta o `/inicio/boiniciar.conf` instalado para `root=/dev/sdX2`
+     e `rw` (o BoIniciar troca por `PARTUUID` no boot).
 - **Sair**.
 
 Teclas: as setas navegam, Enter seleciona e `s` volta ao menu anterior
@@ -248,10 +272,9 @@ Avisos:
 
 - Todo o conteúdo do disco escolhido é apagado; o instalador se recusa a
   usar o disco em execução.
-- O disco instalado deve ser o primeiro no boot (`/dev/sda`), pois a
-  configuração aponta para `/dev/sda1`.
-- Nesta versão: UEFI, uma única partição UltraFS, sem LVM ou
-  criptografia.
+- O disco instalado não precisa ser o primeiro no boot: a raiz é
+  encontrada por `PARTUUID`.
+- Nesta versão: UEFI, ESP + uma partição UltraFS, sem LVM ou criptografia.
 
 ## Teste automatizado (sem interação)
 

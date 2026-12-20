@@ -15,14 +15,17 @@ existem **somente na internet**: nada fica embutido na imagem.
 ### Espaço de usuário (`librede.bib`)
 
 - Descobre o IPv4 local.
-- Resolve nomes pelo DNS configurado em `/configuracoes/rede`:
+- Resolve nomes pelo servidor de nomes, nesta ordem:
+  1. o entregue pelo **DHCP** (o kernel o grava em `/info/net/pnp`) - em
+     máquina real é o DNS do roteador;
+  2. o de `/configuracoes/rede`:
 
-  ```
-  servidor-nomes = 10.0.2.3
-  ```
+     ```
+     servidor-nomes = 10.0.2.3
+     ```
 
-  (na rede do QEMU em modo usuário; em máquina real, use o servidor
-  entregue pelo DHCP da rede).
+     (o padrão é o da rede do QEMU em modo usuário);
+  3. o padrão `10.0.2.3`.
 - Faz GET HTTP e HTTPS, com verificação de certificado (OpenSSL, com os
   certificados de `/configuracoes/ca-certificados.pem`).
 
@@ -60,11 +63,11 @@ formato = 1
 
 [pacote]
 nome = bolsh
-versao = 0.1.0
-build = 0.10.2026
+versao = 0.2.0
+build = 0.11.2026
 arquitetura = x86_64
 descricao = Shell interativo do BoLinux
-dependencia = libbo >= 0.1.0
+dependencia = libbo >= 0.2.0
 fornece = shell
 
 [arquivo]
@@ -125,7 +128,7 @@ Campos de cada `[pacote]` no índice:
 | --- | --- | --- |
 | `nome` | sim | Nome do pacote. |
 | `versao` | sim | Versão (comparável por partes: `0.2 < 0.10`). |
-| `build` | não | Identidade da compilação (ex.: `0.10.2026`). |
+| `build` | não | Identidade da compilação (ex.: `0.11.2026`). |
 | `arquitetura` | sim | `x86_64`, `qualquer` etc. |
 | `descricao` | não | Descrição curta. |
 | `data` | não | Data de publicação (ISO 8601, UTC). |

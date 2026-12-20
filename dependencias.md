@@ -1,7 +1,7 @@
 # Dependências do BoLinux
 
 Esta página lista tudo o que é necessário para compilar e executar o
-BoLinux v0.1 a partir do código-fonte.
+BoLinux v0.2 a partir do código-fonte.
 
 ## Sistema anfitrião
 
@@ -24,6 +24,9 @@ BoLinux v0.1 a partir do código-fonte.
 | `bc`, `perl`, `python3` | `bc`, `perl`, `python3` | Scripts do processo de build do kernel. |
 | `libelf-dev` | `libelf-dev` | Construção de objetos ELF do kernel. |
 | `truncate`, `dd`, `find` | `coreutils` / `findutils` | Criação da imagem e coleta de arquivos. |
+| `mkfs.vfat` | `dosfstools` | Formata a ESP (16 MiB) embutida na imagem. |
+| `mmd`, `mcopy` | `mtools` | Copia `/EFI/BOOT/BOOTX64.EFI` para a ESP sem montá-la. |
+| `sfdisk` | `fdisk` (util-linux) | Cria a MBR da imagem de pendrive (`BoLinux-uefi.img`). |
 
 ## Emulador (execução)
 

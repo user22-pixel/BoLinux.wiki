@@ -25,9 +25,9 @@ A compilação é **fora da árvore** (`make O=build/kernel`), então
 | Teclado | `INPUT`, `INPUT_KEYBOARD`, `KEYBOARD_ATKBD` | Teclado do console. |
 | Mouse | `INPUT_MOUSE`, `MOUSE_PS2`, `INPUT_MOUSEDEV` | Mouse PS/2 do QEMU entregue em `/dev/input/mice`. |
 | Execução | `BINFMT_ELF`, `BINFMT_SCRIPT` | Rodar os programas ELF do BoLinux. |
-| Disco e UltraFS | `BLOCK`, `ATA`, `ATA_PIIX`, `SATA_AHCI`, `SCSI`, `BLK_DEV_SD`, `ULTRAFS_FS` | Discos IDE e SATA (QEMU, VirtualBox) e raiz UltraFS. |
+| Disco e UltraFS | `BLOCK`, `ATA`, `ATA_PIIX`, `SATA_AHCI`, `SCSI`, `BLK_DEV_SD`, `NVME_CORE`, `BLK_DEV_NVME`, `ULTRAFS_FS` | Discos IDE, SATA e NVMe (QEMU, VirtualBox, notebooks) e raiz UltraFS. |
 | UEFI | `EFI`, `EFI_STUB`, `FB`, `FB_EFI`, `FRAMEBUFFER_CONSOLE` | Boot pelo BoIniciar e console no framebuffer da UEFI. |
-| USB | `USB`, `XHCI/EHCI/OHCI/UHCI_HCD`, `USB_STORAGE`, `HID`, `USB_HID` | Boot de pendrive em máquinas reais. |
+| USB | `USB`, `XHCI/EHCI/OHCI/UHCI_HCD`, `USB_STORAGE`, `USB_UAS`, `HID`, `USB_HID` | Boot de pendrive em máquinas reais (inclui pendrives USB 3.0 com UAS). |
 | Sistemas de arquivos | `PROC_FS`, `DEVTMPFS`, `DEVTMPFS_MOUNT`, `SYSFS`, `SHMEM`, `TMPFS` | `/info`, `/dis` e a raiz em RAM no modo ao vivo. |
 | Desligar/reiniciar | `ACPI`, `PCI` | `desligar` e `reiniciar`. |
 | Rede | `NET`, `INET`, `PACKET`, `UNIX`, `IP_PNP`, `IP_PNP_DHCP`, `E1000`, `E1000E`, `8139TOO`, `PCNET32`, `NE2K_PCI`, `VIRTIO_NET` | Pilha TCP/IP com endereço por DHCP; placas de QEMU, VirtualBox (e1000/PCnet) e Limbo (NE2000/PCnet/RTL8139). |

@@ -7,7 +7,7 @@ etapa, indicando onde cada peça está no projeto.
  Firmware (UEFI/OVMF)
         │
         ▼
- BoIniciar (UEFI) ─────── menu "BoLinux v0.1 Build 0.10.2026"
+ BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.11.2026"
         │                 lê /inicio/vmlinuz do UltraFS
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -29,12 +29,12 @@ Configuração em `bootloader/boiniciar/boiniciar.conf` (copiada para
 `/inicio/boiniciar.conf` dentro do UltraFS).
 
 - O firmware UEFI carrega o `BoIniciar.efi`. No QEMU ele é entregue pelo
-  mecanismo `-kernel` (fw_cfg), sem partição FAT; em hardware real, o
-  firmware precisa carregá-lo como qualquer aplicativo UEFI.
+  mecanismo `-kernel` (fw_cfg); em hardware real, o firmware o carrega da
+  ESP como `/EFI/BOOT/BOOTX64.EFI` (o instalador grava a ESP).
 - O BoIniciar procura o volume UltraFS, monta-o somente para leitura e lê
   o kernel e a configuração diretamente dele.
 - O menu reproduz o menu clássico do SYSLINUX e exibe o título `BoLinux`
-  e uma única entrada visível: `BoLinux v0.1 Build 0.10.2026`, que é
+  e uma única entrada visível: `BoLinux v0.2 Build 0.11.2026`, que é
   apenas informativa e desativada.
 - A entrada real de boot fica oculta e é iniciada após 3 segundos fixos.
   A contagem é absoluta: nenhuma tecla a cancela.
@@ -55,14 +55,15 @@ console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=ultrafs ro root
 | --- | --- |
 | `console=tty0 console=ttyS0,115200` | Mensagens no vídeo e na serial; o último console vira o principal. |
 | `quiet` | Suprime mensagens informativas (avisos e erros continuam). |
-| `root=/dev/sda rootfstype=ultrafs ro` | A raiz é o UltraFS do disco, montada somente leitura. |
+| `root=/dev/sda rootfstype=ultrafs ro` | A raiz é o UltraFS, montada somente leitura. O BoIniciar substitui `root=` por `PARTUUID=` da partição onde achou o UltraFS (o texto do conf é só o padrão). |
 | `rootwait=15` | Espera o disco aparecer antes de montar a raiz. |
 | `ip=dhcp` | O kernel configura a rede por DHCP. |
 | `init=/iniciar` | O PID 1 é o programa `/iniciar` da imagem. |
 
-O sistema instalado no disco usa `root=/dev/sda1` (o `boinstall` ajusta o
-`/inicio/boiniciar.conf` na instalação). A configuração do kernel está em
-[kernel-minimo.md](kernel-minimo.md).
+O sistema instalado no disco usa `root=/dev/sdX2` no conf (o `boinstall`
+ajusta), mas o BoIniciar troca o `root=` por `root=PARTUUID=` da partição
+onde encontrou o UltraFS antes de iniciar o kernel. A configuração do
+kernel está em [kernel-minimo.md](kernel-minimo.md).
 
 ## 3. Init: `/iniciar` (PID 1)
 
