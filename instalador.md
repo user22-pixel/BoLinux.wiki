@@ -22,27 +22,23 @@ Menu de terminal monocromático (sem cores), no estilo do archinstall:
 | Opção | O que faz |
 | --- | --- |
 | **Configuração de disco** | Escolhe o disco de destino e o tamanho da partição (todo o disco ou um tamanho fixo). Fica marcado `[x]` quando configurado. |
-| **Gerenciador de inicialização** | Seleciona o SYSLINUX (BIOS/MBR), o único suportado. |
+| **Gerenciador de inicialização** | Seleciona o BoIniciar (UEFI), o bootloader do BoLinux. |
 | **Kernel** | Seleciona um kernel existente em `/inicio`. |
 | **Instalar** | Mostra o resumo, pede confirmação e executa. |
 | **Sair** | Sai do instalador. |
 
 ## O que a instalação faz
 
-1. **Particiona** gravando uma MBR com uma partição ativa a partir de
-   1 MiB. O código MBR do SYSLINUX é embutido na compilação do BoLinux
-   (`build/gerado/mbr_bin.h`, gerado pelo `compilar.sh`).
+1. **Particiona** gravando uma MBR com uma partição Linux a partir de
+   1 MiB (sem código de boot: a inicialização é do firmware UEFI).
 2. **Clona o disco do sistema ao vivo** (`BoLinux.img`, montado somente
    leitura em `/imagem`) para a partição: o disco recebe o sistema
-   padrão (área FAT de boot + raiz UltraFS), sem as alterações feitas na
-   RAM.
-3. **Ajusta a inicialização:** o `syslinux.cfg` instalado passa a usar
-   `root=/dev/sda1` e `rw`; a VBR FAT recebe o início real da partição no
-   campo de setores ocultos do BPB.
-4. **Expande o UltraFS** para toda a partição
-   (`ultrafs-expandir --deslocamento 16777216`), para o sistema usar todo
-   o espaço do disco em vez de ficar no tamanho exato da imagem.
-5. Deixa o disco inicializável (SYSLINUX).
+   padrão (volume UltraFS), sem as alterações feitas na RAM.
+3. **Ajusta a inicialização:** o `/inicio/boiniciar.conf` instalado passa
+   a usar `root=/dev/sda1` e `rw`.
+4. **Expande o UltraFS** para toda a partição (`ultrafs-expandir`), para o
+   sistema usar todo o espaço do disco em vez de ficar no tamanho exato
+   da imagem.
 
 ## Segurança
 
@@ -60,8 +56,11 @@ boinstall --automatico /dev/sdb
 
 ## Limitações desta versão
 
-- Só BIOS/MBR (sem UEFI).
-- Uma única partição (área FAT de boot + raiz UltraFS).
+- Uma única partição UltraFS (UEFI).
+- O firmware UEFI precisa carregar o `BoIniciar.efi` (no QEMU, pelo
+  mecanismo `-kernel`; em hardware real, pela ESP do firmware).
+- O instalador não grava o bootloader em uma ESP: o disco instalado é
+  lido pelo BoIniciar quando o firmware o carrega.
 - Sem LVM, criptografia ou outros sistemas de arquivos.
 - O disco instalado deve ser o primeiro no boot (`/dev/sda`), pois a
   configuração aponta para `/dev/sda1`.

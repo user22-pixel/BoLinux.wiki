@@ -61,7 +61,7 @@ formato = 1
 [pacote]
 nome = bolsh
 versao = 0.1.0
-build = 0.9.2026
+build = 0.10.2026
 arquitetura = x86_64
 descricao = Shell interativo do BoLinux
 dependencia = libbo >= 0.1.0
@@ -90,6 +90,29 @@ sha256 = ...
 - `pacote_extrair()` confere tamanho e SHA-256 de cada arquivo antes de
   gravar, respeita o modo e recusa caminhos inválidos.
 
+## Pacotes do sistema
+
+O sistema é dividido em pacotes reais por componente, gerados por
+`./gerar-pacotes.sh` a partir de `build/arvore`:
+
+| Pacote | Conteúdo |
+| --- | --- |
+| `bolinux-nucleo` | Kernel Linux 7.3.9-BoLinux (`/inicio/vmlinuz`). |
+| `bolinux-boot` | Bootloader `BoIniciar.efi` e `boiniciar.conf`. |
+| `bolinux-base` | Init, carregador dinâmico, libc, identidade e configurações base. |
+| `bolinux-bolsh` | Shell `bolsh` (depende do base). |
+| `bolinux-sergra` | Servidor gráfico `sergra` (depende do bolsh). |
+| `bolinux-boinstall` | Instalador `boinstall` e `ultrafs-expandir`. |
+| `bolinux-rede` | Rede, HTTPS e suporte a `.bop`. |
+
+Cada pacote tem o seu manifesto em `[pacote]`/`[arquivo]` e é listado
+separadamente pelo `bop listar`.
+
+O índice lista **todos** os pacotes do repositório, sem limite fixo - inclusive
+builds anteriores, como os pacotes completos `0.7`, `0.8` e `0.9.2026`. Nenhum
+pacote é embutido em `BoLinux.img`: o `bop` baixa tudo exclusivamente pela
+internet (o disco guarda apenas o cache dos downloads já feitos).
+
 ## Índice do repositório (`indice.bop`)
 
 Arquivo de texto com seções, no formato comum de metadados do BoLinux.
@@ -102,7 +125,7 @@ Campos de cada `[pacote]` no índice:
 | --- | --- | --- |
 | `nome` | sim | Nome do pacote. |
 | `versao` | sim | Versão (comparável por partes: `0.2 < 0.10`). |
-| `build` | não | Identidade da compilação (ex.: `0.9.2026`). |
+| `build` | não | Identidade da compilação (ex.: `0.10.2026`). |
 | `arquitetura` | sim | `x86_64`, `qualquer` etc. |
 | `descricao` | não | Descrição curta. |
 | `data` | não | Data de publicação (ISO 8601, UTC). |
@@ -123,11 +146,15 @@ O fluxo do `bop listar` / `bop instalar <n>`:
 
 1. Lê o catálogo (`/configuracoes/catalogo.bop`).
 2. Baixa `indice.bop` do repositório para `/cache/<repositorio>/`.
-3. Baixa `indice.bop.assinatura` e valida a assinatura Ed25519 com a
-   chave pública. Assinatura inválida → índice descartado.
+   Sem conexão, usa o índice já guardado no cache (se existir).
+3. Baixa `indice.bop.assinatura` (guardada junto do índice no cache) e
+   valida a assinatura Ed25519 com a chave pública. Assinatura inválida →
+   índice e assinatura descartados.
 4. Percorre o índice (numeração na ordem dele) e lista/filtra pacotes.
 5. Na instalação:
-   - baixa o `.bop` para o cache;
+   - se o `.bop` já está no cache com o SHA-256 do índice, usa o arquivo
+     local sem baixar de novo;
+   - senão baixa o `.bop` para o cache;
    - confere o SHA-256 do arquivo contra o índice (em caso de hash
      errado, descarta e tenta mais uma vez);
    - pede confirmação (`s`/`n`);
@@ -135,7 +162,12 @@ O fluxo do `bop listar` / `bop instalar <n>`:
    - avisa que as alterações só aparecem após reiniciar e pergunta se
      deseja reiniciar agora.
 
-### Downloads retomáveis
+### Cache e downloads retomáveis
+
+O `/cache` guarda o índice assinado e os pacotes baixados. No modo ao vivo
+ele fica na RAM (some ao reiniciar); no sistema instalado ele é gravado no
+disco e reaproveitado entre execuções, permitindo `bop listar` e
+`bop instalar` sem rede quando os arquivos já foram baixados.
 
 O que foi baixado fica em `<arquivo>.parte`. A próxima tentativa pede só
 o restante (`Range`) e há novas tentativas em caso de queda de conexão.

@@ -74,7 +74,7 @@ página do assunto ([compilacao.md](compilacao.md),
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
 | A VirtualBox não abre a imagem crua | Formato não aceito | Converta: `VBoxManage convertfromraw BoLinux.img BoLinux.vdi --format VDI` ([execucao.md](execucao.md#outros-emuladores-e-hipervisores)). |
-| Tela preta ou "FATAL: No bootable medium found" | Firmware EFI ou disco não anexado | Deixe o firmware em **BIOS** e anexe o disco como IDE ou SATA. |
+| Tela preta ou "FATAL: No bootable medium found" | Firmware sem o BoIniciar ou disco não anexado | Use firmware UEFI com o `BoIniciar.efi` carregado e anexe o disco como IDE ou SATA. |
 | Kernel não encontra a raiz | BoLinux não é o primeiro disco | A raiz é `/dev/sda`: remova outros discos ou deixe o BoLinux como primeiro. |
 | Sem rede na VirtualBox | Modelo de placa não suportado | Use Intel PRO/1000 (e1000), PCnet, RTL8139 ou virtio-net. |
 | Sem rede no Limbo | Modelo de placa não suportado | Use NE2000, PCnet, RTL8139, e1000 ou virtio-net. |
@@ -84,7 +84,7 @@ página do assunto ([compilacao.md](compilacao.md),
 
 ```bash
 # Ambiente de compilação
-command -v gcc make ld mkfs.vfat losetup syslinux qemu-system-x86_64
+command -v gcc make ld objcopy qemu-system-x86_64
 
 # Dispositivos de loop em uso
 losetup -a

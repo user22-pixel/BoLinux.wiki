@@ -4,7 +4,7 @@ Documentação do **BoLinux** - distribuição Linux independente, mínima e
 modular, escrita em português, com kernel Linux de configuração própria e
 sistema raiz construído do zero.
 
-Versão atual: **BoLinux v0.1 - Build 0.9.2026**
+Versão atual: **BoLinux v0.1 - Build 0.10.2026**
 
 ## Começando
 

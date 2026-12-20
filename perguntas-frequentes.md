@@ -9,17 +9,16 @@ Veja [visao-geral.md](visao-geral.md).
 
 ## Qual é a versão atual?
 
-**BoLinux v0.1 - Build 0.9.2026**. A versão fica em
+**BoLinux v0.1 - Build 0.10.2026**. A versão fica em
 `sistema/biblioteca/versao.h` e aparece no menu do bootloader, na tela do
 init, no shell e na documentação.
 
-## Por que FAT ainda aparece se o BoLinux tem o UltraFS?
+## O BoLinux usa FAT?
 
-A raiz do sistema é UltraFS. O FAT16 continua existindo apenas em uma área
-mínima de boot (16 MiB) porque o SYSLINUX precisa de um sistema de
-arquivos que ele entenda para carregar o kernel. Toda a árvore do sistema
-(programas, bibliotecas, configurações, arquivos do usuário) fica no
-UltraFS. Veja [ultrafs.md](ultrafs.md).
+Não. A raiz do sistema e a inicialização são UltraFS: o BoIniciar, o
+bootloader próprio do BoLinux, localiza o volume UltraFS pelos protocolos
+de bloco da UEFI e lê o kernel diretamente dele. Nenhuma partição FAT é
+necessária. Veja [ultrafs.md](ultrafs.md) e `BoIniciar/docs/`.
 
 ## Por que não há initramfs?
 
@@ -27,10 +26,11 @@ A raiz é a própria imagem (ou a partição instalada), montada direto pelo
 kernel. Sem initramfs não há nada para descompactar ou embutir
 (`CONFIG_BLK_DEV_INITRD=n`), e o boot fica mais simples de entender.
 
-## Por que SYSLINUX e não um bootloader próprio?
+## Por que um bootloader próprio (BoIniciar)?
 
-É simples, maduro e compatível com BIOS. O UltraFS é a raiz; o FAT fica
-só na área de boot que o SYSLINUX sabe ler.
+Porque o BoLinux tem o seu próprio sistema de arquivos: o BoIniciar fala
+UltraFS nativamente, mantém a aparência do menu clássico do SYSLINUX e
+elimina a necessidade de FAT e de BIOS legado - ele é um aplicativo UEFI.
 
 ## Por que um shell próprio em vez de BusyBox?
 
@@ -42,7 +42,7 @@ português, sem herdar um utilitário monolítico.
 O projeto tem identidade própria em português brasileiro: mensagens,
 prompt, comandos, saídas e nomes de componentes (`/iniciar`,
 `/programas`, `/configuracoes`, `/dis`, `/info`). Mensagens do kernel e do
-SYSLINUX continuam em inglês por serem upstream.
+firmware UEFI continuam em inglês por serem upstream.
 
 ## O que é a extensão `.bib`?
 

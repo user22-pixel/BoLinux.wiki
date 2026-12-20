@@ -16,8 +16,8 @@ Ao final, a imagem `BoLinux.img` é criada na raiz do projeto.
 
 O `compilar.sh` executa as seguintes etapas:
 
-1. **Verificação de dependências** - confere as ferramentas, a pasta do
-   kernel e o acesso root.
+1. **Verificação de dependências** - confere as ferramentas e a pasta do
+   kernel.
 2. **Montagem do sistema raiz** - cria `build/arvore/` em forma natural
    (`iniciar`, `programas/bolsh`, `bib/lib*.bib`, `configuracoes/usuarios`,
    `dev/`) e compila `iniciar`, `bolsh`, `sergra` e `boinstall` com ligação
@@ -25,17 +25,18 @@ O `compilar.sh` executa as seguintes etapas:
    bibliotecas do sistema (`sistema/biblioteca/` e módulos do `bolsh`) são
    compiladas como objetos compartilhados em `build/bibliotecas/lib*.bib`
    (extensão própria `.bib`), copiadas para `/bib` na imagem junto do
-   carregador (`carregador.bib`) e da `libc.so.6`. Antes, o código MBR do
-   SYSLINUX é convertido em `build/gerado/mbr_bin.h` e embutido no
-   `boinstall`/`libdisco`.
+   carregador (`carregador.bib`) e da `libc.so.6`.
 3. **Compilação do kernel** - configura e compila `linux-7.3.9/` fora da
    árvore, com saída em `build/kernel/`.
-4. **Geração da imagem** - monta uma área FAT16 mínima de boot (kernel em
-   `/inicio/vmlinuz`, `syslinux.cfg`, módulos do menu e SYSLINUX), grava o
-   sistema raiz inteiro no UltraFS e junta as duas áreas. O UltraFS é
-   recortado para o tamanho exato do conteúdo (`ultrafs-expandir --exato`),
-   sem espaço vazio. Nenhum pacote é embutido: o repositório é acessado
-   pela internet.
+4. **Compilação do bootloader** - compila o `BoIniciar` (`BoIniciar/`)
+   para `BoIniciar.efi`, o bootloader próprio do BoLinux.
+5. **Geração da imagem** - grava o sistema raiz inteiro em um único volume
+   UltraFS, com o kernel em `/inicio/vmlinuz`, o bootloader em
+   `/inicio/BoIniciar.efi` e o menu em `/inicio/boiniciar.conf`. O UltraFS
+   é recortado para o tamanho exato do conteúdo
+   (`ultrafs-expandir --exato`), sem espaço vazio. Nenhuma área FAT e
+   nenhuma tabela de partições: a imagem é o volume UltraFS inteiro.
+   Nenhum pacote é embutido: o repositório é acessado pela internet.
 
 ## Configuração do kernel
 
@@ -51,8 +52,10 @@ O fragmento habilita apenas o essencial:
   endereço por DHCP (`CONFIG_IP_PNP`, `CONFIG_IP_PNP_DHCP`) e placas
   e1000/e1000e/8139too/virtio-net;
 - disco IDE do QEMU e raiz UltraFS (`CONFIG_ATA`, `CONFIG_ATA_PIIX`,
-  `CONFIG_BLK_DEV_SD`, `CONFIG_ULTRAFS_FS`) - o FAT continua habilitado
-  (`CONFIG_VFAT_FS`, `CONFIG_NLS_*`) apenas para a área de boot;
+  `CONFIG_BLK_DEV_SD`, `CONFIG_ULTRAFS_FS`);
+- inicialização UEFI (`CONFIG_EFI`, `CONFIG_EFI_STUB`) e console no
+  framebuffer da UEFI (`CONFIG_FB`, `CONFIG_FB_EFI`,
+  `CONFIG_FRAMEBUFFER_CONSOLE`);
 - sem initramfs (`CONFIG_BLK_DEV_INITRD=n`);
 - `procfs`, `devtmpfs` (montados em `/info` e `/dis`) e `tmpfs` (raiz em
   RAM no modo ao vivo) - e `sysfs` habilitado no kernel (exigido pelo
@@ -65,15 +68,14 @@ O fragmento habilita apenas o essencial:
 - chamadas de sistema usadas pela libc (futex, epoll, signalfd etc.);
 - identidade `CONFIG_LOCALVERSION="-BoLinux"` e hostname `BoLinux`.
 
-O `syslinux.cfg` passa ao kernel:
+O `/inicio/boiniciar.conf` passa ao kernel:
 
 ```
-console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=ultrafs rootflags=offset=16777216 ro rootwait=15 ip=dhcp init=/iniciar
+console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=ultrafs ro rootwait=15 ip=dhcp init=/iniciar
 ```
 
-Ou seja: o UltraFS é montado como sistema raiz (começando depois da área
-FAT de boot, em `offset=16777216`), somente leitura, e o PID 1 é o
-`/iniciar` que está nele. No modo ao vivo o init
+Ou seja: o UltraFS é montado como sistema raiz, somente leitura, e o
+PID 1 é o `/iniciar` que está nele. No modo ao vivo o init
 copia o sistema para a RAM; no sistema instalado ele remonta a partição
 em leitura e escrita. O `quiet` suprime as mensagens informativas do
 kernel (como a calibração do TSC); avisos e erros continuam aparecendo.

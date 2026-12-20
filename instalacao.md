@@ -6,9 +6,7 @@
 sudo apt-get update
 sudo apt-get install -y \
     build-essential flex bison bc perl python3 libelf-dev \
-    dosfstools util-linux \
-    syslinux syslinux-common \
-    qemu-system-x86 qemu-utils
+    qemu-system-x86 qemu-utils ovmf
 ```
 
 > Em distribuições que não usam apt, instale os pacotes equivalentes
@@ -17,10 +15,10 @@ sudo apt-get install -y \
 ## Verificação rápida
 
 ```bash
-for t in gcc make ld mkfs.vfat losetup mount umount \
-         syslinux dd find qemu-system-x86_64; do
+for t in gcc make ld objcopy truncate du find qemu-system-x86_64; do
     command -v "$t" >/dev/null && echo "OK   $t" || echo "FALTA $t"
 done
+[[ -f /usr/share/OVMF/OVMF_CODE_4M.fd ]] && echo "OK   OVMF" || echo "FALTA OVMF (pacote ovmf)"
 ```
 
 Se todas as linhas começarem com `OK`, o ambiente está pronto.

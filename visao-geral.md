@@ -5,7 +5,7 @@ feita para rodar no QEMU. Ela combina um kernel Linux compilado com uma
 configuração mínima própria com um sistema raiz construído do zero - sem
 `busybox`, sem initramfs e sem shell embutido no kernel.
 
-Versão atual: **BoLinux v0.1 - Build 0.9.2026**.
+Versão atual: **BoLinux v0.1 - Build 0.10.2026**.
 
 ## Identidade
 
@@ -13,11 +13,11 @@ Versão atual: **BoLinux v0.1 - Build 0.9.2026**.
 | --- | --- |
 | Nome | BoLinux |
 | Versão | v0.1 |
-| Build | 0.9.2026 |
+| Build | 0.10.2026 |
 | Kernel | Linux 7.3.9-BoLinux |
 | Arquitetura | x86_64 |
-| Bootloader | SYSLINUX (BIOS/MBR) |
-| Raiz | UltraFS (área FAT mínima só para o boot) |
+| Bootloader | BoIniciar (UEFI) |
+| Raiz | UltraFS |
 
 A versão é definida em um único lugar: `sistema/biblioteca/versao.h`
 (`BOLINUX_NOME`, `BOLINUX_VERSAO`, `BOLINUX_BUILD` e
@@ -29,17 +29,17 @@ basta alterá-los e recompilar.
 
 **Inicialização e sistema raiz**
 
-- SYSLINUX como bootloader, com menu identificando a versão.
+- BoIniciar como bootloader (próprio, UEFI), com menu identificando a
+  versão no estilo clássico do SYSLINUX.
 - Sistema raiz em `UltraFS`, o sistema de arquivos próprio do BoLinux
-  (imagem com área FAT mínima de boot + raiz UltraFS), em diretórios e
-  arquivos comuns, sem initramfs.
+  (um único volume na imagem), em diretórios e arquivos comuns, sem
+  initramfs.
 - `iniciar` (PID 1) que monta `/dis` e `/info` e abre terminais.
 - Modo ao vivo: o sistema roda inteiro na RAM e a imagem nunca é
   gravada; instalado no disco, as alterações são salvas.
 - Console de vídeo (tty1) e serial (ttyS0).
-- Inicialização por BIOS em QEMU e VirtualBox (IDE ou SATA), além de
-  emuladores baseados em QEMU, como o Limbo; também roda de pendrive
-  gravado com `dd`.
+- Inicialização por UEFI (OVMF no QEMU; VirtualBox em modo EFI e
+  emuladores baseados em QEMU), sem BIOS legado.
 
 **Shell e programas**
 
@@ -59,8 +59,8 @@ basta alterá-los e recompilar.
 **Rede e kernel**
 
 - Rede TCP/IP no kernel, com endereço por DHCP no boot (`ip=dhcp`).
-- Kernel mínimo (sem módulos), com placa de rede, disco IDE, UltraFS
-  (e FAT para a área de boot), teclado, mouse PS/2 e consoles
+- Kernel mínimo (sem módulos), com placa de rede, disco IDE, UltraFS,
+  UEFI (stub EFI e console no framebuffer), teclado, mouse PS/2 e consoles
   serial/vídeo embutidos.
 
 ## Peças upstream e peças próprias
@@ -71,7 +71,7 @@ e constrói o que dá identidade ao sistema.
 | Peça | Origem |
 | --- | --- |
 | Kernel | Linux 7.3.9 (código em `linux-7.3.9/`, não modificado) com configuração do BoLinux. |
-| Bootloader | SYSLINUX. |
+| Bootloader | BoIniciar, escrito para o BoLinux. |
 | libc, OpenSSL, zlib, zstd | Upstream, mantendo os nomes originais (`libc.so.6`, `libssl.so.3`...). |
 | Init, shell, comandos, bibliotecas `.bib` | Escritos para o BoLinux, em português. |
 | Servidor gráfico, instalador | Escritos para o BoLinux. |

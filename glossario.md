@@ -45,15 +45,15 @@ Termos usados na documentação e no sistema BoLinux.
 | **`pivot_root`** | Chamada de sistema que troca a raiz em execução; usada ao copiar o sistema para a RAM. |
 | **Modo ao vivo** | Rodar a partir da imagem, com o sistema na RAM e a imagem intocada. |
 | **Sistema instalado** | Rodar a partir da partição do disco, com alterações persistentes. |
-| **FAT** | Sistema de arquivos da área mínima de boot (o SYSLINUX precisa dele). |
+| **FAT** | Sistema de arquivos convencional; o BoLinux não o usa - nem o bootloader. |
 | **AHCI / SATA** | Controlador de disco SATA; o AHCI é o modo padrão da VirtualBox. |
 | **MBR** | Setor de boot do disco (primeiros 512 bytes), com a tabela de partições. |
 | **VBR** | Setor de boot da partição, com o carregador inicial. |
-| **BPB** | Bloco de parâmetros do BIOS no setor de boot FAT (tamanho, setores ocultos...). |
-| **BIOS/MBR** | Modo de boot legado, o único suportado pelo instalador. |
-| **UEFI** | Modo de boot moderno; não suportado nesta versão. |
-| **SYSLINUX** | Bootloader do BoLinux, nativo em FAT (usado só na área de boot). |
-| **`menu.c32`** | Módulo de menu do SYSLINUX. |
+| **BPB** | Bloco de parâmetros do BIOS no setor de boot FAT (formato antigo, não usado pelo BoLinux). |
+| **MBR** | Primeiro setor do disco, com a tabela de partições; o BoLinux usa só a tabela (sem código de boot). |
+| **UEFI** | Firmware de inicialização usado pelo BoLinux (via OVMF no QEMU). |
+| **SYSLINUX** | Bootloader clássico cuja aparência de menu o BoIniciar reproduz; não é usado pelo BoLinux. |
+| **BoIniciar** | Bootloader próprio do BoLinux, UEFI, que lê o kernel do UltraFS. |
 | **`bzImage`** | Kernel comprimido gerado pela compilação do Linux. |
 | **`vmlinuz`** | Nome do arquivo do kernel na imagem (`/inicio/vmlinuz`). |
 | **Fragmento do kernel** | Arquivo com pedaços de configuração mesclados sobre o `tinyconfig`. |
@@ -112,7 +112,7 @@ Termos usados na documentação e no sistema BoLinux.
 | **`rodar.sh`** | Script que executa a imagem no QEMU. |
 | **`compilar.sh`** | Script que compila tudo e gera o `BoLinux.img`. |
 | **`UltraFS`** | Sistema de arquivos próprio do BoLinux (assinatura `ULTRAFS`, journal, CRC32C, extensões). |
-| **`BoLinux.img`** | Imagem ao vivo gerada na compilação: área FAT de boot + raiz UltraFS no tamanho exato. |
+| **`BoLinux.img`** | Imagem ao vivo gerada na compilação: um único volume UltraFS no tamanho exato. |
 | **`disco-instalacao.img`** | Segundo disco do QEMU (64 MiB), persistente, para testar o instalador. |
-| **`losetup`** | Associa a imagem a um dispositivo de loop para montar. |
-| **`mkfs.vfat`** | Formata a área FAT de boot. |
+| **`objcopy`** | Converte o ELF ligado do BoIniciar em imagem PE/COFF da UEFI. |
+

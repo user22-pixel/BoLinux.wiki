@@ -8,41 +8,30 @@ BoLinux v0.1 a partir do código-fonte.
 | Requisito | Por quê |
 | --- | --- |
 | Linux x86_64 | O kernel é compilado para x86_64. |
-| Acesso root (`sudo`) | O `compilar.sh` monta a imagem de disco com `losetup` + `mount`. |
-| Dispositivos de loop | Necessários para formatar e popular a imagem de disco. |
-| ~3 GB de espaço livre | Kernel 1,8 GB + build ~130 MB + imagem (~16 MiB de boot + raiz) + margem. |
+| ~3 GB de espaço livre | Kernel 1,8 GB + build ~130 MB + imagem + margem. |
 | ~512 MB de RAM para o QEMU | A execução padrão usa 256 MB (`-m 256M`). |
 
 ## Ferramentas de compilação
 
 | Ferramenta | Pacote (Debian/Trixie) | Uso no projeto |
 | --- | --- | --- |
-| `gcc` | `build-essential` | Compila o init e o shell bolsh. |
-| `make` | `build-essential` | Compila o kernel. |
-| `ld` | `build-essential` (binutils) | Linka os programas e o kernel. |
+| `gcc` | `build-essential` | Compila o init, o shell bolsh e o BoIniciar. |
+| `make` | `build-essential` | Compila o kernel e o BoIniciar. |
+| `ld`, `objcopy` | `build-essential` (binutils) | Linka os programas, o kernel e o bootloader UEFI. |
 | Headers da libc | `libc6-dev` | `<stdio.h>`, `<unistd.h>`, etc. |
 | Headers do Linux | `linux-libc-dev` | Headers `linux/*` usados pela libc. |
 | `flex`, `bison` | `flex`, `bison` | Ferramentas do Kconfig do kernel. |
 | `bc`, `perl`, `python3` | `bc`, `perl`, `python3` | Scripts do processo de build do kernel. |
 | `libelf-dev` | `libelf-dev` | Construção de objetos ELF do kernel. |
-| `dd`, `find` | `coreutils` / `findutils` | Criação da imagem e coleta de arquivos. |
-
-## Ferramentas de disco e bootloader
-
-| Ferramenta | Pacote | Uso no projeto |
-| --- | --- | --- |
-| `mkfs.vfat` | `dosfstools` | Formata a área FAT de boot. |
-| `losetup` | `util-linux` | Associa a imagem a um dispositivo de loop. |
-| `mount`, `umount` | `util-linux` | Monta a imagem para instalar o sistema. |
-| `syslinux` | `syslinux` | Instala o carregador de boot (BIOS) na imagem. |
-| `menu.c32`, `libutil.c32` | `syslinux-common` | Módulos do menu de inicialização. |
+| `truncate`, `dd`, `find` | `coreutils` / `findutils` | Criação da imagem e coleta de arquivos. |
 
 ## Emulador (execução)
 
 | Ferramenta | Pacote | Uso no projeto |
 | --- | --- | --- |
 | `qemu-system-x86_64` | `qemu-system-x86` | Executa a imagem `BoLinux.img`. |
-| `qemu-img` (opcional) | `qemu-utils` | Conversão/inspção da imagem, se necessário. |
+| `qemu-img` (opcional) | `qemu-utils` | Conversão/inspeção da imagem, se necessário. |
+| Firmware OVMF | `ovmf` | Firmware UEFI usado pelo QEMU (`/usr/share/OVMF`). |
 
 ## Observações
 

@@ -13,8 +13,8 @@ A decisão vem de `disco_raiz_eh_particao()` (`sistema/biblioteca/disco.c`).
 ## Modo ao vivo: o sistema inteiro na RAM
 
 Quando o kernel monta o UltraFS da imagem como raiz
-(`root=/dev/sda rootfstype=ultrafs rootflags=offset=16777216`),
-o `/iniciar` entende que está rodando ao vivo:
+(`root=/dev/sda rootfstype=ultrafs`), o `/iniciar` entende que está
+rodando ao vivo:
 
 1. monta um `tmpfs` em `/memoria`;
 2. copia recursivamente toda a árvore do sistema para ele, preservando
@@ -42,8 +42,8 @@ init avisa e continua direto da imagem, também sem gravar no disco.
 Quando a raiz já é uma partição (`root=/dev/sda1`), o BoLinux está
 instalado no disco:
 
-- o init remonta a raiz em leitura e escrita (o SYSLINUX inicia somente
-  leitura);
+- o init remonta a raiz em leitura e escrita (o BoIniciar inicia
+  somente leitura);
 - as alterações (arquivos, pacotes instalados pelo `bop`) são gravadas na
   partição e sobrevivem ao reiniciar.
 

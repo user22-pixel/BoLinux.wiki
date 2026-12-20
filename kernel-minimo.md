@@ -25,7 +25,8 @@ A compilação é **fora da árvore** (`make O=build/kernel`), então
 | Teclado | `INPUT`, `INPUT_KEYBOARD`, `KEYBOARD_ATKBD` | Teclado do console. |
 | Mouse | `INPUT_MOUSE`, `MOUSE_PS2`, `INPUT_MOUSEDEV` | Mouse PS/2 do QEMU entregue em `/dev/input/mice`. |
 | Execução | `BINFMT_ELF`, `BINFMT_SCRIPT` | Rodar os programas ELF do BoLinux. |
-| Disco, UltraFS e FAT de boot | `BLOCK`, `ATA`, `ATA_PIIX`, `SATA_AHCI`, `SCSI`, `BLK_DEV_SD`, `ULTRAFS_FS`, `VFAT_FS`, `NLS_*` | Discos IDE e SATA (QEMU, VirtualBox) e raiz FAT. |
+| Disco e UltraFS | `BLOCK`, `ATA`, `ATA_PIIX`, `SATA_AHCI`, `SCSI`, `BLK_DEV_SD`, `ULTRAFS_FS` | Discos IDE e SATA (QEMU, VirtualBox) e raiz UltraFS. |
+| UEFI | `EFI`, `EFI_STUB`, `FB`, `FB_EFI`, `FRAMEBUFFER_CONSOLE` | Boot pelo BoIniciar e console no framebuffer da UEFI. |
 | USB | `USB`, `XHCI/EHCI/OHCI/UHCI_HCD`, `USB_STORAGE`, `HID`, `USB_HID` | Boot de pendrive em máquinas reais. |
 | Sistemas de arquivos | `PROC_FS`, `DEVTMPFS`, `DEVTMPFS_MOUNT`, `SYSFS`, `SHMEM`, `TMPFS` | `/info`, `/dis` e a raiz em RAM no modo ao vivo. |
 | Desligar/reiniciar | `ACPI`, `PCI` | `desligar` e `reiniciar`. |
@@ -39,7 +40,7 @@ A compilação é **fora da árvore** (`make O=build/kernel`), então
   não há `/lib/modules` no sistema.
 - **Sem initramfs** (`CONFIG_BLK_DEV_INITRD=n`): a raiz é a própria
   raiz UltraFS (na imagem ou na partição instalada), montada direto
-  pelo kernel; a área FAT de boot existe só para o SYSLINUX.
+  pelo kernel.
 - **`sysfs` habilitado mas não montado:** é exigido pela enumeração de
   dispositivos USB. O BoLinux monta apenas `proc`, `devtmpfs`, `devpts` e
   `tmpfs`.
@@ -51,7 +52,7 @@ A compilação é **fora da árvore** (`make O=build/kernel`), então
 
 - O binário comprimido fica em `build/kernel/arch/x86/boot/bzImage` e é
   copiado para `/inicio/vmlinuz` dentro da imagem.
-- O menu do SYSLINUX carrega `/inicio/vmlinuz`.
+- O menu do BoIniciar carrega `/inicio/vmlinuz`.
 - O `boinstall` pode selecionar entre kernels existentes em `/inicio`.
 
 ## Ver ou alterar a configuração

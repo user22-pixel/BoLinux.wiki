@@ -27,15 +27,12 @@ ferramentas, driver do kernel, testes e documentação detalhada
 
 ## Como o BoLinux usa
 
-A imagem `BoLinux.img` tem duas áreas na mesma unidade, sem tabela de
-partições:
+A imagem `BoLinux.img` é um único volume UltraFS com todo o sistema,
+sem tabela de partições e sem área FAT: o BoIniciar, o bootloader próprio
+do BoLinux, lê o kernel diretamente do UltraFS.
 
-1. uma área FAT16 mínima de boot - o SYSLINUX só entende sistemas
-   conhecidos e precisa dela para carregar o kernel;
-2. a raiz UltraFS com todo o sistema.
-
-O kernel monta o UltraFS com `rootfstype=ultrafs` e
-`rootflags=offset=<bytes>` apontando para depois da área de boot. No sistema
+O kernel monta o UltraFS com `rootfstype=ultrafs` (o `offset=` existe
+para volumes que não começam no início do dispositivo). No sistema
 instalado a raiz é a partição (`root=/dev/sda1`) e o `boinstall` expande o
 UltraFS até o fim dela.
 

@@ -8,21 +8,20 @@ sistema raiz no UltraFS (o sistema de arquivos próprio do BoLinux),
 armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
 
 ```
- Firmware (SeaBIOS)
+ Firmware (UEFI/OVMF)
         │
         ▼
- SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.9.2026"
-        │                 lê /inicio/vmlinuz
+ BoIniciar (UEFI) ─────── menu "BoLinux v0.1 Build 0.10.2026"
+        │                 lê /inicio/vmlinuz do UltraFS
         ▼
  Kernel Linux 7.3.9-BoLinux
-        │  monta o UltraFS (/dev/sda, offset após a área FAT de boot)
-        │  como raiz, somente leitura
+        │  monta o UltraFS (/dev/sda) como raiz, somente leitura
         │  configura a rede por DHCP (ip=dhcp)
         │  executa init=/iniciar
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.1 Build 0.9.2026"
+        │  exibe "BoLinux v0.1 Build 0.10.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -30,37 +29,27 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
 
 ## Componentes
 
-### Bootloader: SYSLINUX
+### Bootloader: BoIniciar
 
-- Instalado no modo BIOS na área FAT de boot da imagem com
-  `syslinux --install` (sem tabela de partições).
-- A área FAT de boot é mínima (16 MiB) e guarda apenas o kernel, os
-  módulos do menu e o `syslinux.cfg`: o SYSLINUX precisa de um sistema
-  de arquivos que ele entenda. O restante da imagem é UltraFS, a raiz do
-  BoLinux.
-- A área FAT também pode ser montada por gerenciadores de arquivos -
-  o udevil do Puppy, por exemplo, aceita as opções `uid=`/`gid=` no FAT.
-- O menu (`menu.c32`) exibe o título `BoLinux` e uma única entrada
-  visível: `BoLinux v0.1 Build 0.9.2026`.
-- A entrada visível é apenas informativa e desabilitada (`MENU DISABLE`):
-  apertar Enter (ou qualquer outra tecla) não inicia nada - sem prompt,
-  sem senha e sem redesenhar a tela.
-- A entrada real de boot é escondida (`MENU HIDE`) e só é iniciada pelo
-  `ONTIMEOUT` quando o tempo acaba.
-- Espera fixa de 3 segundos: `TIMEOUT 30` mais `TOTALTIMEOUT 30` - o
-  `TOTALTIMEOUT` é um limite absoluto, então nenhuma tecla desfaz o boot
-  (testado com Enter, espaço, letras e F1).
-- `NOESCAPE 1`: a tecla ESC não abre o prompt de boot.
-- O menu não permite editar as opções de inicialização
-  (`ALLOWOPTIONS 0`): a tecla Tab não faz nada.
-- A contagem regressiva não é exibida (`MENU AUTOBOOT` vazio).
-- A saída do menu é enviada ao console de vídeo e à serial
-  (`SERIAL 0 115200`), funcionando tanto no QEMU gráfico quanto no modo
-  `-nographic`.
-
-- A imagem é um disco BIOS/MBR comum e também inicia em outros ambientes
-  BIOS: VirtualBox (IDE ou SATA/AHCI) e emuladores baseados no QEMU,
-  como o Limbo.
+- Bootloader próprio do BoLinux (`BoIniciar/`), escrito do zero em C sobre
+  UEFI x86-64 - sem SYSLINUX, sem FAT e sem outro bootloader.
+- O firmware UEFI (OVMF no QEMU) carrega `BoIniciar.efi`; no QEMU ele é
+  entregue pelo mecanismo de kernel (`-kernel`, via fw_cfg), sem nenhuma
+  partição FAT. Em hardware real, o firmware precisa carregar o `.efi` como
+  qualquer aplicativo UEFI (ESP do firmware ou embutido no firmware).
+- O BoIniciar localiza o volume UltraFS pelos protocolos de bloco da UEFI,
+  monta-o somente para leitura e lê o kernel diretamente dele.
+- O menu reproduz a aparência do menu clássico do SYSLINUX (caixa azul,
+  título em ciano, barra de seleção branca e contagem regressiva) e exibe o
+  título `BoLinux` e a entrada visível `BoLinux v0.1 Build 0.10.2026`.
+- A entrada visível é apenas informativa e desativada: Enter não inicia
+  nada. A entrada real é oculta e iniciada ao fim da contagem de 3
+  segundos, que é absoluta: nenhuma tecla a cancela.
+- Esc e Tab não têm efeito (sem prompt de boot e sem edição da linha).
+- A saída do menu usa o framebuffer da UEFI (GOP) e, quando não há saída
+  gráfica, a serial em modo texto ANSI (`tela = texto` na configuração).
+- A configuração fica em `/inicio/boiniciar.conf`, dentro do UltraFS:
+  `bootloader/boiniciar/boiniciar.conf` é copiado para lá na compilação.
 
 ### Kernel: Linux 7.3.9-BoLinux
 
@@ -81,8 +70,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
   `BoLinux.img`, diretamente acessível e editável, sem empacotamento ou
   compactação.
 - O kernel monta o UltraFS como raiz
-  (`root=/dev/sda rootfstype=ultrafs rootflags=offset=16777216 ro`),
-  depois da área FAT de boot, sem initramfs.
+  (`root=/dev/sda rootfstype=ultrafs ro`), sem initramfs.
 - **Modo ao vivo (`BoLinux.img`):** o `/iniciar` copia toda a árvore para
   um `tmpfs` e troca a raiz para a memória RAM (`pivot_root`). A imagem
   original fica montada somente leitura em `/imagem`. Nada é gravado no
@@ -287,19 +275,17 @@ programa separado `/programas/boinstall`, implementado em
   esquerda e a configuração da opção selecionada à direita -, menus
   navegáveis com as setas, confirmações e barra de progresso;
 - opções do menu principal: Configuração de disco, Gerenciador de
-  inicialização (SYSLINUX), Kernel (um kernel existente em `/inicio`) e
-  Instalar;
-- particiona gravando uma MBR com uma partição ativa a partir
-  de 1 MiB; o código MBR do SYSLINUX é embutido na compilação
-  (`build/gerado/mbr_bin.h`);
+  inicialização (BoIniciar, o bootloader UEFI do BoLinux), Kernel (um
+  kernel existente em `/inicio`) e Instalar;
+- particiona gravando uma MBR com uma partição Linux a partir de 1 MiB,
+  sem código de boot (a inicialização é do firmware UEFI);
 - clona o disco do sistema ao vivo (`BoLinux.img`, montado somente
   leitura em `/imagem`) para a partição: o disco recebe o sistema padrão,
-  sem as alterações feitas na RAM pelo usuário, e ajusta o `syslinux.cfg`
-  instalado para `root=/dev/sda1` e `rw` (a VBR FAT recebe o início real
-  da partição no campo de setores ocultos do BPB);
-- depois da cópia, executa `ultrafs-expandir --deslocamento <bytes>` na
-  partição: o UltraFS cresce até ocupar todo o espaço real do disco (na
-  imagem ele tem o tamanho exato do conteúdo);
+  sem as alterações feitas na RAM pelo usuário, e ajusta o
+  `/inicio/boiniciar.conf` instalado para `root=/dev/sda1` e `rw`;
+- depois da cópia, executa `ultrafs-expandir` na partição: o UltraFS
+  cresce até ocupar todo o espaço real do disco (na imagem ele tem o
+  tamanho exato do conteúdo);
 - pede confirmação antes de qualquer escrita e nunca aceita o disco em
   uso como destino;
 - só funciona no sistema ao vivo (`BoLinux.img`): quando a raiz está em
@@ -314,7 +300,7 @@ programa separado `/programas/boinstall`, implementado em
 | Decisão | Motivo |
 | --- | --- |
 | Sistema raiz no UltraFS | Sistema de arquivos próprio do BoLinux: permissões, links, journal e expansão; diretórios comuns, sem initramfs ou empacotamento. |
-| Área FAT mínima só para o boot | O SYSLINUX não entende o UltraFS; ela guarda apenas kernel, menu e configuração. |
+| Bootloader próprio que entende o UltraFS | O BoIniciar lê o kernel direto do sistema de arquivos do BoLinux; nenhuma partição FAT é necessária. |
 | Modo ao vivo em tmpfs com `pivot_root` | O `BoLinux.img` nunca é gravado: o sistema roda na RAM e as alterações somem ao reiniciar. |
 | Instalador clona a imagem padrão | O disco instalado recebe o sistema padrão, sem as alterações feitas na RAM. |
 | Rede com DHCP no kernel (`ip=dhcp`) | Endereço pronto no boot, sem cliente DHCP em espaço de usuário. |
@@ -323,7 +309,7 @@ programa separado `/programas/boinstall`, implementado em
 | Pacotes só na internet | A imagem não engorda com pacotes e o mesmo repositório serve para todas as instalações. |
 | Sem initramfs (`CONFIG_BLK_DEV_INITRD=n`) | Nada para descompactar ou embutir; o disco é a raiz. |
 | Nomes em português no sistema (`/iniciar`, `/programas`, `/configuracoes`, `/dis`, `/info`) | Identidade própria; o `/dev` vazio permanece na imagem só porque o kernel o exige no boot. |
-| SYSLINUX em vez de bootloader próprio | Simples, maduro, BIOS-compatível e nativo em FAT. |
+| BoIniciar em vez de SYSLINUX | Bootloader próprio do BoLinux: entende o UltraFS, não exige FAT e mantém a identidade visual do menu clássico. |
 | Roda no console de texto via uinput | O kernel não entrega a roda ao console; injetar Shift+Page Up reusa o scrollback nativo. |
 | Kernel sem módulos | Menos partes móveis; tudo embutido. |
 | Programas dinâmicos com bibliotecas próprias `.bib` | O carregador e as bibliotecas ficam em `/bib`; a extensão `.bib` identifica as bibliotecas do BoLinux e permite trocá-las sem recompilar os programas. |
@@ -331,8 +317,8 @@ programa separado `/programas/boinstall`, implementado em
 | Shell separado do kernel, em espaço de usuário | O kernel não contém shell; o `bolsh` é um processo ELF comum, iniciado por `execve` e limitado às chamadas de sistema. |
 | Shell próprio em vez de BusyBox | Modularidade didática, cada comando em um arquivo, tudo em português. |
 | Servidor gráfico direto no Bochs VBE | Programa separado do shell; mantém o kernel mínimo (sem DRM/fbdev) e o console de texto continua sendo o vgacon. |
-| Instalação clonando o sistema em execução | Mantém o SYSLINUX e o layout da imagem intactos, sem reinstalar o bootloader no disco. |
-| Sem tabela de partições na imagem | Mantém a estrutura atual (área de boot + raiz na mesma unidade) e o instalador simples. |
+| Instalação clonando o sistema em execução | Copia o sistema padrão para o disco sem reinstalar programas; o `boiniciar.conf` é ajustado para a partição instalada. |
+| Sem tabela de partições na imagem | O volume UltraFS ocupa a imagem inteira; o BoIniciar o encontra diretamente pelos protocolos de bloco. |
 | Build fora da árvore do kernel | Mantém `linux-7.3.9/` intacto. |
 
 ## Idioma
@@ -344,7 +330,7 @@ documentação. As mensagens vindas de componentes upstream permanecem em
 inglês:
 
 - logs do kernel Linux;
-- mensagens e instruções do SYSLINUX (o título do menu é BoLinux).
+- mensagens do firmware UEFI.
 
 ## Limitações conhecidas da v0.1
 
@@ -361,6 +347,8 @@ inglês:
   RAM e somem ao reiniciar; no sistema instalado gravam no disco (use
   `desligar` para encerrar com segurança).
 - O init reabre o terminal quando o shell termina.
-- O `boinstall` só oferece BIOS/MBR, uma partição (área FAT de boot +
-  raiz UltraFS, expandida na instalação) e assume que o disco instalado
-  será `/dev/sda` no boot.
+- O `boinstall` grava uma única partição UltraFS (expandida na instalação)
+  e assume que o disco instalado será `/dev/sda1` no boot.
+- O firmware UEFI precisa carregar o `BoIniciar.efi`: no QEMU isso é feito
+  pelo mecanismo `-kernel`; em hardware real, pela ESP do firmware ou com
+  o bootloader embutido no firmware.

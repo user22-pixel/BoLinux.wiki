@@ -4,11 +4,11 @@ Esta página segue o caminho completo de um boot do BoLinux, etapa por
 etapa, indicando onde cada peça está no projeto.
 
 ```
- Firmware (SeaBIOS)
+ Firmware (UEFI/OVMF)
         │
         ▼
- SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.9.2026"
-        │                 lê /inicio/vmlinuz
+ BoIniciar (UEFI) ─────── menu "BoLinux v0.1 Build 0.10.2026"
+        │                 lê /inicio/vmlinuz do UltraFS
         ▼
  Kernel Linux 7.3.9-BoLinux
         │  monta o UltraFS como raiz, somente leitura
@@ -23,42 +23,45 @@ etapa, indicando onde cada peça está no projeto.
  /programas/bolsh  (shell interativo, um por terminal)
 ```
 
-## 1. Bootloader: SYSLINUX
+## 1. Bootloader: BoIniciar
 
-Configuração em `bootloader/syslinux/syslinux.cfg`.
+Configuração em `bootloader/boiniciar/boiniciar.conf` (copiada para
+`/inicio/boiniciar.conf` dentro do UltraFS).
 
-- O firmware carrega o SYSLINUX da área FAT de boot da imagem (modo
-  BIOS).
-- O menu (`menu.c32`) exibe o título `BoLinux` e uma única entrada
-  visível: `BoLinux v0.1 Build 0.9.2026`, que é apenas informativa e
-  desabilitada (`MENU DISABLE`).
-- A entrada real de boot fica escondida (`MENU HIDE`) e é iniciada pelo
-  `ONTIMEOUT` após 3 segundos fixos (`TIMEOUT 30` + `TOTALTIMEOUT 30`).
-- `NOESCAPE 1` e `ALLOWOPTIONS 0`: ESC não abre prompt e Tab não edita a
-  linha de boot.
-- O menu aparece no console de vídeo e na serial (`SERIAL 0 115200`).
+- O firmware UEFI carrega o `BoIniciar.efi`. No QEMU ele é entregue pelo
+  mecanismo `-kernel` (fw_cfg), sem partição FAT; em hardware real, o
+  firmware precisa carregá-lo como qualquer aplicativo UEFI.
+- O BoIniciar procura o volume UltraFS, monta-o somente para leitura e lê
+  o kernel e a configuração diretamente dele.
+- O menu reproduz o menu clássico do SYSLINUX e exibe o título `BoLinux`
+  e uma única entrada visível: `BoLinux v0.1 Build 0.10.2026`, que é
+  apenas informativa e desativada.
+- A entrada real de boot fica oculta e é iniciada após 3 segundos fixos.
+  A contagem é absoluta: nenhuma tecla a cancela.
+- Esc e Tab não têm efeito (sem prompt e sem edição da linha de boot).
 
-Detalhes de cada diretiva: [arquitetura.md](arquitetura.md#bootloader-syslinux).
+Detalhes: [arquitetura.md](arquitetura.md#bootloader-boiniciar) e
+`BoIniciar/docs/`.
 
 ## 2. Kernel
 
 O kernel é carregado de `/inicio/vmlinuz` com a linha de comando:
 
 ```
-console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=ultrafs rootflags=offset=16777216 ro rootwait=15 ip=dhcp init=/iniciar
+console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=ultrafs ro rootwait=15 ip=dhcp init=/iniciar
 ```
 
 | Parâmetro | Efeito |
 | --- | --- |
 | `console=tty0 console=ttyS0,115200` | Mensagens no vídeo e na serial; o último console vira o principal. |
 | `quiet` | Suprime mensagens informativas (avisos e erros continuam). |
-| `root=/dev/sda rootfstype=ultrafs rootflags=offset=16777216 ro` | A raiz é o UltraFS que começa depois da área FAT de boot, montada somente leitura. |
+| `root=/dev/sda rootfstype=ultrafs ro` | A raiz é o UltraFS do disco, montada somente leitura. |
 | `rootwait=15` | Espera o disco aparecer antes de montar a raiz. |
 | `ip=dhcp` | O kernel configura a rede por DHCP. |
 | `init=/iniciar` | O PID 1 é o programa `/iniciar` da imagem. |
 
-O sistema instalado no disco usa `root=/dev/sda1` (o `boinstall` ajusta
-o `syslinux.cfg` na instalação). A configuração do kernel está em
+O sistema instalado no disco usa `root=/dev/sda1` (o `boinstall` ajusta o
+`/inicio/boiniciar.conf` na instalação). A configuração do kernel está em
 [kernel-minimo.md](kernel-minimo.md).
 
 ## 3. Init: `/iniciar` (PID 1)
@@ -105,7 +108,7 @@ Lista completa em [comandos.md](comandos.md).
 
 | Etapa | Arquivo |
 | --- | --- |
-| Menu de boot | `bootloader/syslinux/syslinux.cfg` |
+| Menu de boot | `bootloader/boiniciar/boiniciar.conf` |
 | Configuração do kernel | `kernel/bolinux.fragmento` |
 | Init (PID 1) | `sistema/init/init.c` |
 | Shell | `sistema/bolsh/bolsh.c`, `tabela.c`, `comandos/` |

@@ -25,7 +25,8 @@ programas, árvore raiz e imagem são refeitos a cada execução.
 | Instalador | `sistema/boinstall/` |
 | Bibliotecas do sistema | `sistema/biblioteca/` |
 | Configuração do kernel | `kernel/bolinux.fragmento` |
-| Menu de boot | `bootloader/syslinux/syslinux.cfg` |
+| Menu de boot | `bootloader/boiniciar/boiniciar.conf` |
+| Bootloader (código, menu, leitor UltraFS) | `BoIniciar/` |
 | Conteúdo de `/configuracoes` | `raiz/configuracoes/` |
 | Processo de build | `compilar.sh` |
 | Execução no QEMU | `rodar.sh` |
@@ -35,7 +36,7 @@ programas, árvore raiz e imagem são refeitos a cada execução.
 
 - **Tudo em português:** nomes de arquivos do sistema, mensagens,
   comandos, comentários e documentação. Só o que vem do upstream mantém o
-  inglês (kernel, SYSLINUX) e nomes de bibliotecas originais
+  inglês (kernel) e nomes de bibliotecas originais
   (`libc.so.6`, `libssl.so.3`).
 - **Um comando por arquivo:** cada comando interno do shell tem seu
   `.c` em `sistema/bolsh/comandos/`.

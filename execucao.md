@@ -6,25 +6,29 @@
 ./rodar.sh
 ```
 
-O script executa:
+O script executa (firmware UEFI OVMF):
 
 ```bash
 qemu-system-x86_64 \
     -m 256M \
+    -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+    -drive if=pflash,format=raw,file=build/OVMF_VARS.fd \
+    -kernel BoIniciar/bin/BoIniciar.efi \
     -drive file=BoLinux.img,format=raw,if=ide,index=0 \
     -drive file=disco-instalacao.img,format=raw,if=ide,index=1 \
     -nic user,model=e1000 \
-    -boot c \
     -nographic
 ```
 
 | Opção | Significado |
 | --- | --- |
 | `-m 256M` | 256 MB de memória RAM para o BoLinux. |
-| `-drive file=BoLinux.img,...` | Usa a imagem de disco crua como disco IDE principal. |
+| `-drive if=pflash,...OVMF_CODE...` | Firmware UEFI (OVMF), somente leitura. |
+| `-drive if=pflash,...OVMF_VARS...` | NVRAM do firmware; `rodar.sh` copia o arquivo padrão para `build/OVMF_VARS.fd` na primeira execução. |
+| `-kernel BoIniciar/bin/BoIniciar.efi` | Entrega o bootloader ao firmware pelo mecanismo de kernel do QEMU (fw_cfg) - sem nenhuma partição FAT. |
+| `-drive file=BoLinux.img,...` | Usa a imagem UltraFS crua como disco IDE principal. |
 | `-drive file=disco-instalacao.img,...` | Segundo disco, para instalar o BoLinux com o `boinstall`. |
 | `-nic user,model=e1000` | Placa de rede virtual; o kernel recebe endereço por DHCP (10.0.2.15 na rede do QEMU). |
-| `-boot c` | Inicializa pelo disco rígido. |
 | `-nographic` | Console serial no terminal atual (sem janela gráfica). |
 
 O `disco-instalacao.img` (64 MiB) é criado apenas uma vez: se já existir,
@@ -60,9 +64,9 @@ terminais independentes no console de vídeo (tty1) e no console serial
 
 ## Outros emuladores e hipervisores
 
-A imagem é um disco BIOS/MBR comum: qualquer ambiente que emule um PC
-com BIOS e disco IDE/SATA pode iniciá-la. **Não há suporte a UEFI** - use
-o modo BIOS (legacy). O BoLinux precisa ser o **primeiro disco** do
+A imagem é um volume UltraFS puro, sem tabela de partições e sem área FAT.
+O firmware precisa ser **UEFI** e carregar o `BoIniciar.efi` (o bootloader
+entende o UltraFS). O BoLinux precisa ser o **primeiro disco** do
 ambiente, pois a raiz é procurada em `/dev/sda`.
 
 ### VirtualBox
@@ -79,12 +83,14 @@ Testado com controlador IDE e SATA (AHCI):
    altera o `BoLinux.img`.
 
 2. Crie uma máquina Linux x86_64 com pelo menos 256 MB de RAM.
-3. Em **Sistema**, deixe o firmware em **BIOS** (não EFI).
+3. Em **Sistema**, escolha o firmware **EFI** (UEFI).
 4. Em **Armazenamento**, anexe o `BoLinux.vdi` a um controlador **IDE**
    ou **SATA (AHCI)** como disco rígido.
-5. Opcional: habilite a **porta serial** (saída para arquivo) para
+5. O firmware precisa carregar o `BoIniciar.efi`: copie-o para a ESP da
+   máquina virtual (ou use o shell UEFI para executá-lo do disco).
+6. Opcional: habilite a **porta serial** (saída para arquivo) para
    acompanhar o console.
-6. Inicie a máquina.
+7. Inicie a máquina.
 
 Dicas:
 
@@ -105,8 +111,8 @@ O Limbo é baseado no QEMU, então usa as mesmas peças que ele:
 
 ### Pendrive ou hardware real
 
-A imagem começa com uma área FAT16 de boot (sem tabela de partições), no
-estilo "superfloppy", e pode ser gravada direto em um pendrive:
+A imagem é um volume UltraFS puro e pode ser gravada direto em um disco ou
+pendrive:
 
 ```bash
 sudo dd if=BoLinux.img of=/dev/sdX bs=4M conv=fsync status=progress
@@ -115,9 +121,13 @@ sudo dd if=BoLinux.img of=/dev/sdX bs=4M conv=fsync status=progress
 > **Atenção:** troque `/dev/sdX` pelo dispositivo certo - todo o conteúdo
 > dele será apagado. Prefira um pendrive.
 
-Depois, inicie o computador pelo pendrive em modo BIOS. Algumas máquinas
-antigas podem exigir uma tabela de partições para bootar por USB; nesse
-caso, use o disco instalado pelo `boinstall` a partir do QEMU.
+A inicialização em hardware real é por **UEFI**. A especificação UEFI exige
+que o firmware carregue o aplicativo de boot de uma ESP (partição FAT do
+firmware): copie `BoIniciar.efi` (de `BoIniciar/bin/` ou de
+`/inicio/BoIniciar.efi` dentro do UltraFS) para a ESP do computador e
+registre-o no firmware (por exemplo, com `bcfg` no shell UEFI). O BoIniciar
+então encontra o UltraFS no disco e inicia o BoLinux - o UltraFS em si não
+depende de FAT.
 
 ## Pelo VS Code
 
@@ -135,26 +145,22 @@ A tarefa padrão de build (executada por `Ctrl+Shift+B`) é
 
 ## Abrir a imagem no gerenciador de arquivos
 
-O `BoLinux.img` não tem tabela de partições e começa com uma área FAT16
-mínima de boot; o sistema raiz completo fica no UltraFS logo depois dela.
-A área FAT pode ser montada diretamente (mostra `/inicio`, `/syslinux`):
+O `BoLinux.img` é um único volume UltraFS, sem tabela de partições e sem
+área FAT. Use as ferramentas do projeto direto na imagem:
 
 ```bash
-sudo mount -o loop BoLinux.img /mnt/BoLinux
-find /mnt/BoLinux
+UltraFS/bin/ultrafs ls -l BoLinux.img /
+UltraFS/bin/ultrafs ls -l BoLinux.img /inicio
+UltraFS/bin/ultrafs cat BoLinux.img /configuracoes/usuarios
+UltraFS/bin/fsck.ultrafs BoLinux.img
+```
+
+Também é possível montá-lo com o kernel do BoLinux (driver UltraFS):
+
+```bash
+sudo mount -t ultrafs -o loop BoLinux.img /mnt/BoLinux
 sudo umount /mnt/BoLinux
 ```
-
-Para ver a raiz UltraFS, use as ferramentas do projeto direto na imagem:
-
-```bash
-UltraFS/bin/ultrafs --deslocamento 16777216 ls -l BoLinux.img /
-UltraFS/bin/ultrafs --deslocamento 16777216 cat BoLinux.img /configuracoes/usuarios
-UltraFS/bin/fsck.ultrafs --deslocamento 16777216 BoLinux.img
-```
-
-O deslocamento (16 MiB) é o tamanho da área de boot, definido em
-`compilar.sh` (`AREA_BOOT`) e no `syslinux.cfg`.
 
 > **Atenção:** não monte a imagem enquanto o QEMU estiver rodando com ela,
 > para evitar corrupção do sistema de arquivos.
@@ -165,7 +171,7 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.1 Build 0.9.2026
+BoLinux v0.1 Build 0.10.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#
@@ -214,14 +220,15 @@ esquerda e a configuração da opção selecionada à direita, sem cores):
 - **[ ] Configuração de disco**: escolhe o disco de destino e o tamanho
   da partição (todo o disco ou um tamanho fixo). Fica marcado `[x]`
   quando configurado.
-- **[ ] Gerenciador de inicialização**: seleciona o SYSLINUX
-  (BIOS/MBR), o único suportado.
+- **[ ] Gerenciador de inicialização**: seleciona o BoIniciar (UEFI),
+  o bootloader do BoLinux.
 - **[ ] Kernel**: seleciona um kernel existente em `/inicio`.
 - **Instalar**: mostra o resumo e pede confirmação. Depois:
-  1. grava a MBR com uma partição FAT16 ativa (a partir de 1 MiB);
+  1. grava a MBR com uma partição Linux (a partir de 1 MiB);
   2. clona o disco do sistema ao vivo para a partição (sistema padrão,
      sem as alterações feitas na RAM);
-  3. ajusta o `syslinux.cfg` instalado para `root=/dev/sda1`.
+  3. ajusta o `/inicio/boiniciar.conf` instalado para `root=/dev/sda1`
+     e `rw`.
 - **Sair**.
 
 Teclas: as setas navegam, Enter seleciona e `s` volta ao menu anterior
@@ -243,7 +250,7 @@ Avisos:
   usar o disco em execução.
 - O disco instalado deve ser o primeiro no boot (`/dev/sda`), pois a
   configuração aponta para `/dev/sda1`.
-- Nesta versão: BIOS/MBR, uma única partição FAT16, sem UEFI, LVM ou
+- Nesta versão: UEFI, uma única partição UltraFS, sem LVM ou
   criptografia.
 
 ## Teste automatizado (sem interação)
@@ -256,6 +263,9 @@ Exemplo que inicializa, executa comandos e desliga:
   printf 'limpar\n'; sleep 1
   printf 'desligar\n'
 } | timeout 60 qemu-system-x86_64 -m 256M \
+      -drive if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd \
+      -drive if=pflash,format=raw,file=build/OVMF_VARS.fd \
+      -kernel BoIniciar/bin/BoIniciar.efi \
       -drive file=BoLinux.img,format=raw,if=ide \
       -nographic -no-reboot
 ```
