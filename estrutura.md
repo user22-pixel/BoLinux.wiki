@@ -14,9 +14,18 @@ BoLinux/
 ├── kernel/
 │   └── bolinux.fragmento         Configuração mínima do kernel BoLinux
 │
+├── UltraFS/                      Sistema de arquivos próprio do BoLinux
+│   ├── include/                  Formato em disco e API do núcleo
+│   ├── src/                      Núcleo portável (ufs_*.c)
+│   ├── ferramentas/              mkfs, fsck, ultrafs e ultrafs-expandir
+│   ├── kernel/                   Driver do VFS + Kconfig/Makefile
+│   ├── scripts/                  Integração com a árvore do kernel
+│   ├── testes/                   Testes unitários e de ponta a ponta
+│   └── docs/                     Formato, journal, ferramentas, kernel
+│
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/               Fontes das bibliotecas do sistema (.bib)
-│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.1 Build 0.8.2026
+│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.1 Build 0.9.2026
 │   │   ├── terminal.h/.c         libterminal: modo bruto e leitura de teclas
 │   │   ├── grafica.h/.c          libgrafica: modo gráfico VGA/Bochs VBE
 │   │   ├── rede.h/.c            librede: endereço local, DNS e HTTP
@@ -89,18 +98,20 @@ BoLinux/
 
 ## Estrutura do sistema raiz (na imagem)
 
-Esta é a árvore que o `compilar.sh` monta em `build/arvore/` e copia para
-o `BoLinux.img`. O kernel monta a própria imagem FAT como raiz, somente
-leitura, e executa `/iniciar`, que decide entre o modo ao vivo (raiz em
-RAM) e o modo instalado (raiz na partição do disco):
+Esta é a árvore que o `compilar.sh` monta em `build/arvore/` e grava na
+área UltraFS do `BoLinux.img`. O kernel monta o UltraFS como raiz (com
+`offset=` apontando para depois da área FAT de boot), somente leitura, e
+executa `/iniciar`, que decide entre o modo ao vivo (raiz em RAM) e o modo
+instalado (raiz na partição do disco):
 
 ```
-/                            raiz do BoLinux (FAT; em RAM no modo ao vivo)
+/                            raiz do BoLinux (UltraFS; em RAM no modo ao vivo)
 ├── iniciar                  PID 1 (ELF dinâmico, init=/iniciar)
 ├── programas/
 │   ├── bolsh                shell interativo (ELF dinâmico)
 │   ├── sergra               servidor gráfico com janela (ELF dinâmico)
 │   ├── boinstall            instalador no disco (ELF dinâmico)
+│   ├── ultrafs-expandir     expande o UltraFS instalado (auxiliar)
 │   └── rodamouse            roda do mouse no console de texto (auxiliar)
 ├── bib/
 │   ├── carregador.bib       carregador dinâmico (ld.so)
@@ -124,8 +135,9 @@ RAM) e o modo instalado (raiz na partição do disco):
 │   └── ca-certificados.pem  certificados de segurança para HTTPS
 ├── cache/                    índices e pacotes baixados da internet
 ├── inicio/
-│   └── vmlinuz              kernel
-├── syslinux/                menu, módulos e configuração do bootloader
+│   └── vmlinuz              kernel (o mesmo da área FAT de boot; o menu do
+│                            boinstall procura kernels aqui na raiz)
+├── syslinux/                (área FAT de boot) menu, módulos e configuração
 ├── dev/                     vazio (exigência do kernel no boot)
 ├── dis/                     ponto de montagem: devtmpfs (dispositivos)
 ├── info/                    ponto de montagem: procfs (processos e kernel)
@@ -143,11 +155,13 @@ initramfs: o sistema raiz é o próprio conteúdo da imagem.
 | `build/kernel/arch/x86/boot/bzImage` | 1,7 MB | Kernel comprimido com a configuração BoLinux (sem initramfs). |
 | `build/bibliotecas/lib*.bib` | ~80 KB | Bibliotecas do sistema (extensão própria `.bib`), copiadas para `/bib` na imagem. |
 | `build/gerado/mbr_bin.h` | ~4 KB | Código MBR do SYSLINUX embutido no `boinstall` (gerado na compilação). |
-| `BoLinux.img` | 32 MiB | Imagem FAT com o sistema raiz completo, SYSLINUX e o kernel. |
+| `UltraFS/bin/*` | ~200 KB | Ferramentas do UltraFS (mkfs, fsck, ultrafs, ultrafs-expandir). |
+| `BoLinux.img` | 16 MiB + raiz | Área FAT de boot (SYSLINUX + kernel) seguida do UltraFS com o sistema, no tamanho exato. |
 
 ## O que é fonte e o que é gerado
 
 - **Fonte (editável):** `sistema/`, `raiz/`, `kernel/`, `bootloader/`,
-  scripts, `.vscode/` e `wiki/`.
-- **Gerado (descartável):** `build/` e `BoLinux.img`. Podem ser removidos
-  a qualquer momento; `./compilar.sh` os recria.
+  `UltraFS/`, scripts, `.vscode/` e `wiki/`.
+- **Gerado (descartável):** `build/`, `UltraFS/build/`, `UltraFS/bin/`,
+  `linux-7.3.9/fs/ultrafs/` (integração) e `BoLinux.img`. Podem ser
+  removidos; `./compilar.sh` os recria.

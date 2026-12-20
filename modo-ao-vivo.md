@@ -5,14 +5,15 @@ no boot olhando o tipo da raiz montada:
 
 | Modo | Raiz | Alterações |
 | --- | --- | --- |
-| **Ao vivo** (`BoLinux.img`) | Disco inteiro (imagem FAT) → copiado para tmpfs | Só na RAM; somem ao reiniciar |
+| **Ao vivo** (`BoLinux.img`) | Disco inteiro (UltraFS) → copiado para tmpfs | Só na RAM; somem ao reiniciar |
 | **Instalado** | Partição do disco (`/dev/sda1`) | Gravadas no disco; persistem |
 
 A decisão vem de `disco_raiz_eh_particao()` (`sistema/biblioteca/disco.c`).
 
 ## Modo ao vivo: o sistema inteiro na RAM
 
-Quando o kernel monta a imagem FAT inteira como raiz (`root=/dev/sda`),
+Quando o kernel monta o UltraFS da imagem como raiz
+(`root=/dev/sda rootfstype=ultrafs rootflags=offset=16777216`),
 o `/iniciar` entende que está rodando ao vivo:
 
 1. monta um `tmpfs` em `/memoria`;
@@ -60,7 +61,7 @@ não o que você mudou na sessão ao vivo. Veja
 | --- | --- |
 | Ao vivo em tmpfs com `pivot_root` | A imagem nunca é gravada: o sistema roda na RAM e as alterações somem ao reiniciar. |
 | Instalador clona a imagem padrão | O disco instalado recebe o sistema padrão, sem as alterações feitas na RAM. |
-| Imagem somente leitura como raiz | O kernel não precisa de initramfs nem de controle de escrita no FAT. |
+| Imagem somente leitura como raiz | O kernel não precisa de initramfs nem de escrita na imagem. |
 
 ## Onde ver isso na prática
 

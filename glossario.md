@@ -33,7 +33,7 @@ Termos usados na documentação e no sistema BoLinux.
 | **Init** | Programa que inicializa o sistema e abre os terminais. |
 | **Initramfs** | Sistema de arquivos temporário carregado antes da raiz real; o BoLinux não usa. |
 | **Raiz (`/`)** | Sistema de arquivos principal montado pelo kernel no boot. |
-| **rootfs** | A raiz inicial; no BoLinux é a imagem FAT (ou a partição instalada). |
+| **rootfs** | A raiz inicial; no BoLinux é o UltraFS da imagem (ou da partição instalada). |
 | **Montar (`mount`)** | Anexar um sistema de arquivos a um diretório. |
 | **`devtmpfs`** | Sistema de arquivos com os dispositivos criados pelo kernel (`/dis`). |
 | **`devpts`** | Sistema de arquivos dos pseudo-terminais (`/dis/pts`). |
@@ -45,14 +45,14 @@ Termos usados na documentação e no sistema BoLinux.
 | **`pivot_root`** | Chamada de sistema que troca a raiz em execução; usada ao copiar o sistema para a RAM. |
 | **Modo ao vivo** | Rodar a partir da imagem, com o sistema na RAM e a imagem intocada. |
 | **Sistema instalado** | Rodar a partir da partição do disco, com alterações persistentes. |
-| **FAT** | Sistema de arquivos simples da imagem (e FAT16 na partição instalada). |
+| **FAT** | Sistema de arquivos da área mínima de boot (o SYSLINUX precisa dele). |
 | **AHCI / SATA** | Controlador de disco SATA; o AHCI é o modo padrão da VirtualBox. |
 | **MBR** | Setor de boot do disco (primeiros 512 bytes), com a tabela de partições. |
 | **VBR** | Setor de boot da partição, com o carregador inicial. |
 | **BPB** | Bloco de parâmetros do BIOS no setor de boot FAT (tamanho, setores ocultos...). |
 | **BIOS/MBR** | Modo de boot legado, o único suportado pelo instalador. |
 | **UEFI** | Modo de boot moderno; não suportado nesta versão. |
-| **SYSLINUX** | Bootloader do BoLinux, nativo em FAT. |
+| **SYSLINUX** | Bootloader do BoLinux, nativo em FAT (usado só na área de boot). |
 | **`menu.c32`** | Módulo de menu do SYSLINUX. |
 | **`bzImage`** | Kernel comprimido gerado pela compilação do Linux. |
 | **`vmlinuz`** | Nome do arquivo do kernel na imagem (`/inicio/vmlinuz`). |
@@ -111,7 +111,8 @@ Termos usados na documentação e no sistema BoLinux.
 | **SeaBIOS** | Firmware BIOS do QEMU. |
 | **`rodar.sh`** | Script que executa a imagem no QEMU. |
 | **`compilar.sh`** | Script que compila tudo e gera o `BoLinux.img`. |
-| **`BoLinux.img`** | Imagem FAT ao vivo gerada na compilação (32 MiB). |
+| **`UltraFS`** | Sistema de arquivos próprio do BoLinux (assinatura `ULTRAFS`, journal, CRC32C, extensões). |
+| **`BoLinux.img`** | Imagem ao vivo gerada na compilação: área FAT de boot + raiz UltraFS no tamanho exato. |
 | **`disco-instalacao.img`** | Segundo disco do QEMU (64 MiB), persistente, para testar o instalador. |
 | **`losetup`** | Associa a imagem a um dispositivo de loop para montar. |
-| **`mkfs.vfat`** | Formata a imagem FAT. |
+| **`mkfs.vfat`** | Formata a área FAT de boot. |

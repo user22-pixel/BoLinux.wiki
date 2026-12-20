@@ -4,24 +4,25 @@
 
 O BoLinux é uma distribuição Linux independente, mínima e modular. Ela
 usa um kernel Linux compilado especificamente para o projeto e um
-sistema raiz que fica diretamente na imagem FAT, em diretórios e
-arquivos comuns.
+sistema raiz no UltraFS (o sistema de arquivos próprio do BoLinux),
+armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
 
 ```
  Firmware (SeaBIOS)
         │
         ▼
- SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.8.2026"
+ SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.9.2026"
         │                 lê /inicio/vmlinuz
         ▼
  Kernel Linux 7.3.9-BoLinux
-        │  monta a imagem FAT (/dev/sda) como raiz, somente leitura
+        │  monta o UltraFS (/dev/sda, offset após a área FAT de boot)
+        │  como raiz, somente leitura
         │  configura a rede por DHCP (ip=dhcp)
         │  executa init=/iniciar
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.1 Build 0.8.2026"
+        │  exibe "BoLinux v0.1 Build 0.9.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -31,13 +32,16 @@ arquivos comuns.
 
 ### Bootloader: SYSLINUX
 
-- Instalado no modo BIOS na imagem com `syslinux --install`.
-- A imagem é um FAT puro, sem tabela de partições. Isso permite que ela
-  seja montada diretamente por gerenciadores de arquivos - o udevil do
-  Puppy, por exemplo, monta imagens com as opções `uid=`/`gid=`, aceitas
-  pelo FAT mas rejeitadas por ext2/ext4/btrfs.
+- Instalado no modo BIOS na área FAT de boot da imagem com
+  `syslinux --install` (sem tabela de partições).
+- A área FAT de boot é mínima (16 MiB) e guarda apenas o kernel, os
+  módulos do menu e o `syslinux.cfg`: o SYSLINUX precisa de um sistema
+  de arquivos que ele entenda. O restante da imagem é UltraFS, a raiz do
+  BoLinux.
+- A área FAT também pode ser montada por gerenciadores de arquivos -
+  o udevil do Puppy, por exemplo, aceita as opções `uid=`/`gid=` no FAT.
 - O menu (`menu.c32`) exibe o título `BoLinux` e uma única entrada
-  visível: `BoLinux v0.1 Build 0.8.2026`.
+  visível: `BoLinux v0.1 Build 0.9.2026`.
 - A entrada visível é apenas informativa e desabilitada (`MENU DISABLE`):
   apertar Enter (ou qualquer outra tecla) não inicia nada - sem prompt,
   sem senha e sem redesenhar a tela.
@@ -71,12 +75,14 @@ arquivos comuns.
   configurado no boot por DHCP (`ip=dhcp`, `CONFIG_IP_PNP_DHCP`), placas
   comuns (e1000, e1000e, 8139too, virtio-net) e sem módulos.
 
-### Sistema raiz: imagem FAT (ao vivo) ou disco instalado
+### Sistema raiz: UltraFS (ao vivo) ou disco instalado
 
-- Árvore montada em `build/arvore/` e copiada para o `BoLinux.img`,
-  diretamente acessível e editável, sem empacotamento ou compactação.
-- O kernel monta a própria imagem como raiz
-  (`root=/dev/sda rootfstype=vfat ro`), sem initramfs.
+- Árvore montada em `build/arvore/` e gravada no UltraFS dentro do
+  `BoLinux.img`, diretamente acessível e editável, sem empacotamento ou
+  compactação.
+- O kernel monta o UltraFS como raiz
+  (`root=/dev/sda rootfstype=ultrafs rootflags=offset=16777216 ro`),
+  depois da área FAT de boot, sem initramfs.
 - **Modo ao vivo (`BoLinux.img`):** o `/iniciar` copia toda a árvore para
   um `tmpfs` e troca a raiz para a memória RAM (`pivot_root`). A imagem
   original fica montada somente leitura em `/imagem`. Nada é gravado no
@@ -283,14 +289,17 @@ programa separado `/programas/boinstall`, implementado em
 - opções do menu principal: Configuração de disco, Gerenciador de
   inicialização (SYSLINUX), Kernel (um kernel existente em `/inicio`) e
   Instalar;
-- particiona gravando uma MBR com uma partição FAT16 LBA ativa a partir
+- particiona gravando uma MBR com uma partição ativa a partir
   de 1 MiB; o código MBR do SYSLINUX é embutido na compilação
   (`build/gerado/mbr_bin.h`);
 - clona o disco do sistema ao vivo (`BoLinux.img`, montado somente
   leitura em `/imagem`) para a partição: o disco recebe o sistema padrão,
   sem as alterações feitas na RAM pelo usuário, e ajusta o `syslinux.cfg`
-  instalado para `root=/dev/sda1` (a VBR FAT recebe o início real da
-  partição no campo de setores ocultos do BPB);
+  instalado para `root=/dev/sda1` e `rw` (a VBR FAT recebe o início real
+  da partição no campo de setores ocultos do BPB);
+- depois da cópia, executa `ultrafs-expandir --deslocamento <bytes>` na
+  partição: o UltraFS cresce até ocupar todo o espaço real do disco (na
+  imagem ele tem o tamanho exato do conteúdo);
 - pede confirmação antes de qualquer escrita e nunca aceita o disco em
   uso como destino;
 - só funciona no sistema ao vivo (`BoLinux.img`): quando a raiz está em
@@ -304,7 +313,8 @@ programa separado `/programas/boinstall`, implementado em
 
 | Decisão | Motivo |
 | --- | --- |
-| Sistema raiz na própria imagem FAT | Diretórios comuns, editáveis, sem initramfs ou empacotamento. |
+| Sistema raiz no UltraFS | Sistema de arquivos próprio do BoLinux: permissões, links, journal e expansão; diretórios comuns, sem initramfs ou empacotamento. |
+| Área FAT mínima só para o boot | O SYSLINUX não entende o UltraFS; ela guarda apenas kernel, menu e configuração. |
 | Modo ao vivo em tmpfs com `pivot_root` | O `BoLinux.img` nunca é gravado: o sistema roda na RAM e as alterações somem ao reiniciar. |
 | Instalador clona a imagem padrão | O disco instalado recebe o sistema padrão, sem as alterações feitas na RAM. |
 | Rede com DHCP no kernel (`ip=dhcp`) | Endereço pronto no boot, sem cliente DHCP em espaço de usuário. |
@@ -322,7 +332,7 @@ programa separado `/programas/boinstall`, implementado em
 | Shell próprio em vez de BusyBox | Modularidade didática, cada comando em um arquivo, tudo em português. |
 | Servidor gráfico direto no Bochs VBE | Programa separado do shell; mantém o kernel mínimo (sem DRM/fbdev) e o console de texto continua sendo o vgacon. |
 | Instalação clonando o sistema em execução | Mantém o SYSLINUX e o layout da imagem intactos, sem reinstalar o bootloader no disco. |
-| FAT direto na imagem (sem tabela de partições) | Permite montar a imagem diretamente no gerenciador de arquivos (aceita `uid=`/`gid=`). |
+| Sem tabela de partições na imagem | Mantém a estrutura atual (área de boot + raiz na mesma unidade) e o instalador simples. |
 | Build fora da árvore do kernel | Mantém `linux-7.3.9/` intacto. |
 
 ## Idioma
@@ -344,11 +354,13 @@ inglês:
 - As bibliotecas usam o formato ELF do glibc: o carregador e a
   `libc.so.6` ficam em `/bib` junto das bibliotecas `.bib`.
 - Sem interface gráfica (apenas consoles de texto).
-- A raiz é FAT: não há permissões Unix, links simbólicos nem nós de
-  dispositivo no disco (o `/dis` é devtmpfs em memória).
+- O UltraFS guarda permissões Unix e links simbólicos; o driver da v0.1
+  não oferece mmap de escrita, ACLs nem xattrs (o `/dis` é devtmpfs em
+  memória).
 - Alterações feitas no sistema em execução: no modo ao vivo ficam só na
   RAM e somem ao reiniciar; no sistema instalado gravam no disco (use
   `desligar` para encerrar com segurança).
 - O init reabre o terminal quando o shell termina.
-- O `boinstall` só oferece BIOS/MBR, uma partição FAT16 e assume que o
-  disco instalado será `/dev/sda` no boot.
+- O `boinstall` só oferece BIOS/MBR, uma partição (área FAT de boot +
+  raiz UltraFS, expandida na instalação) e assume que o disco instalado
+  será `/dev/sda` no boot.

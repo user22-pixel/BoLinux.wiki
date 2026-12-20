@@ -7,11 +7,11 @@ etapa, indicando onde cada peça está no projeto.
  Firmware (SeaBIOS)
         │
         ▼
- SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.8.2026"
+ SYSLINUX (BIOS) ──────── menu "BoLinux v0.1 Build 0.9.2026"
         │                 lê /inicio/vmlinuz
         ▼
  Kernel Linux 7.3.9-BoLinux
-        │  monta a imagem FAT como raiz, somente leitura
+        │  monta o UltraFS como raiz, somente leitura
         │  configura a rede por DHCP (ip=dhcp)
         │  executa init=/iniciar
         ▼
@@ -27,9 +27,10 @@ etapa, indicando onde cada peça está no projeto.
 
 Configuração em `bootloader/syslinux/syslinux.cfg`.
 
-- O firmware carrega o SYSLINUX da imagem FAT (modo BIOS).
+- O firmware carrega o SYSLINUX da área FAT de boot da imagem (modo
+  BIOS).
 - O menu (`menu.c32`) exibe o título `BoLinux` e uma única entrada
-  visível: `BoLinux v0.1 Build 0.8.2026`, que é apenas informativa e
+  visível: `BoLinux v0.1 Build 0.9.2026`, que é apenas informativa e
   desabilitada (`MENU DISABLE`).
 - A entrada real de boot fica escondida (`MENU HIDE`) e é iniciada pelo
   `ONTIMEOUT` após 3 segundos fixos (`TIMEOUT 30` + `TOTALTIMEOUT 30`).
@@ -44,14 +45,14 @@ Detalhes de cada diretiva: [arquitetura.md](arquitetura.md#bootloader-syslinux).
 O kernel é carregado de `/inicio/vmlinuz` com a linha de comando:
 
 ```
-console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=vfat ro rootwait=15 ip=dhcp init=/iniciar
+console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=ultrafs rootflags=offset=16777216 ro rootwait=15 ip=dhcp init=/iniciar
 ```
 
 | Parâmetro | Efeito |
 | --- | --- |
 | `console=tty0 console=ttyS0,115200` | Mensagens no vídeo e na serial; o último console vira o principal. |
 | `quiet` | Suprime mensagens informativas (avisos e erros continuam). |
-| `root=/dev/sda rootfstype=vfat ro` | A própria imagem FAT é a raiz, montada somente leitura. |
+| `root=/dev/sda rootfstype=ultrafs rootflags=offset=16777216 ro` | A raiz é o UltraFS que começa depois da área FAT de boot, montada somente leitura. |
 | `rootwait=15` | Espera o disco aparecer antes de montar a raiz. |
 | `ip=dhcp` | O kernel configura a rede por DHCP. |
 | `init=/iniciar` | O PID 1 é o programa `/iniciar` da imagem. |

@@ -5,7 +5,7 @@ feita para rodar no QEMU. Ela combina um kernel Linux compilado com uma
 configuração mínima própria com um sistema raiz construído do zero - sem
 `busybox`, sem initramfs e sem shell embutido no kernel.
 
-Versão atual: **BoLinux v0.1 - Build 0.8.2026**.
+Versão atual: **BoLinux v0.1 - Build 0.9.2026**.
 
 ## Identidade
 
@@ -13,11 +13,11 @@ Versão atual: **BoLinux v0.1 - Build 0.8.2026**.
 | --- | --- |
 | Nome | BoLinux |
 | Versão | v0.1 |
-| Build | 0.8.2026 |
+| Build | 0.9.2026 |
 | Kernel | Linux 7.3.9-BoLinux |
 | Arquitetura | x86_64 |
 | Bootloader | SYSLINUX (BIOS/MBR) |
-| Raiz | FAT (imagem) / FAT16 (disco instalado) |
+| Raiz | UltraFS (área FAT mínima só para o boot) |
 
 A versão é definida em um único lugar: `sistema/biblioteca/versao.h`
 (`BOLINUX_NOME`, `BOLINUX_VERSAO`, `BOLINUX_BUILD` e
@@ -30,8 +30,9 @@ basta alterá-los e recompilar.
 **Inicialização e sistema raiz**
 
 - SYSLINUX como bootloader, com menu identificando a versão.
-- Sistema raiz diretamente na imagem FAT, em diretórios e arquivos
-  comuns (sem initramfs), montável pelo gerenciador de arquivos.
+- Sistema raiz em `UltraFS`, o sistema de arquivos próprio do BoLinux
+  (imagem com área FAT mínima de boot + raiz UltraFS), em diretórios e
+  arquivos comuns, sem initramfs.
 - `iniciar` (PID 1) que monta `/dis` e `/info` e abre terminais.
 - Modo ao vivo: o sistema roda inteiro na RAM e a imagem nunca é
   gravada; instalado no disco, as alterações são salvas.
@@ -58,8 +59,9 @@ basta alterá-los e recompilar.
 **Rede e kernel**
 
 - Rede TCP/IP no kernel, com endereço por DHCP no boot (`ip=dhcp`).
-- Kernel mínimo (sem módulos), com placa de rede, disco IDE, FAT,
-  teclado, mouse PS/2 e consoles serial/vídeo embutidos.
+- Kernel mínimo (sem módulos), com placa de rede, disco IDE, UltraFS
+  (e FAT para a área de boot), teclado, mouse PS/2 e consoles
+  serial/vídeo embutidos.
 
 ## Peças upstream e peças próprias
 
@@ -74,6 +76,7 @@ e constrói o que dá identidade ao sistema.
 | Init, shell, comandos, bibliotecas `.bib` | Escritos para o BoLinux, em português. |
 | Servidor gráfico, instalador | Escritos para o BoLinux. |
 | Formato de pacote `.bop` | Definido pelo BoLinux. |
+| Sistema de arquivos UltraFS | Projetado e implementado para o BoLinux (`UltraFS/`). |
 
 ## Estado do projeto
 

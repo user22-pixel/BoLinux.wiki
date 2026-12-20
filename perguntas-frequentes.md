@@ -9,16 +9,17 @@ Veja [visao-geral.md](visao-geral.md).
 
 ## Qual é a versão atual?
 
-**BoLinux v0.1 - Build 0.8.2026**. A versão fica em
+**BoLinux v0.1 - Build 0.9.2026**. A versão fica em
 `sistema/biblioteca/versao.h` e aparece no menu do bootloader, na tela do
 init, no shell e na documentação.
 
-## Por que FAT em vez de ext4?
+## Por que FAT ainda aparece se o BoLinux tem o UltraFS?
 
-Porque a imagem precisa ser montável diretamente pelo gerenciador de
-arquivos do anfitrião: o FAT aceita as opções `uid=`/`gid=` que o udevil
-(por exemplo, no Puppy) passa ao montar imagens - ext2/ext4/btrfs as
-rejeitam. Além disso, o SYSLINUX é nativo em FAT.
+A raiz do sistema é UltraFS. O FAT16 continua existindo apenas em uma área
+mínima de boot (16 MiB) porque o SYSLINUX precisa de um sistema de
+arquivos que ele entenda para carregar o kernel. Toda a árvore do sistema
+(programas, bibliotecas, configurações, arquivos do usuário) fica no
+UltraFS. Veja [ultrafs.md](ultrafs.md).
 
 ## Por que não há initramfs?
 
@@ -28,7 +29,8 @@ kernel. Sem initramfs não há nada para descompactar ou embutir
 
 ## Por que SYSLINUX e não um bootloader próprio?
 
-É simples, maduro, compatível com BIOS e nativo em FAT.
+É simples, maduro e compatível com BIOS. O UltraFS é a raiz; o FAT fica
+só na área de boot que o SYSLINUX sabe ler.
 
 ## Por que um shell próprio em vez de BusyBox?
 
@@ -76,9 +78,9 @@ gravado. Para persistir, instale no disco com o `boinstall`. Veja
 
 ## Como instalo o BoLinux em um disco?
 
-No sistema ao vivo: `boinstall`. Ele particiona, copia o sistema e deixa o
-disco inicializável. Só BIOS/MBR, uma partição FAT16. Veja
-[instalador.md](instalador.md).
+No sistema ao vivo: `boinstall`. Ele particiona, copia o sistema, expande o
+UltraFS para todo o disco e deixa tudo inicializável. Só BIOS/MBR, uma
+partição. Veja [instalador.md](instalador.md).
 
 ## Como saio do QEMU?
 
@@ -141,9 +143,10 @@ Resumo da v0.1 (lista completa em
 - sem login/multiusuário;
 - sem pipes, redirecionamento ou variáveis no shell;
 - sem interface gráfica além da janela do `sergra`;
-- raiz FAT: sem permissões Unix, links simbólicos ou dispositivos no disco
-  (`/dis` é `devtmpfs` em memória);
-- instalador só BIOS/MBR, uma partição FAT16, assumindo `/dev/sda` no boot;
+- raiz UltraFS com permissões e links, mas o driver da v0.1 não tem mmap
+  de escrita, ACLs nem xattrs (`/dis` é `devtmpfs` em memória);
+- instalador só BIOS/MBR, uma partição (expandida na instalação),
+  assumindo `/dev/sda` no boot;
 - alterações no modo ao vivo somem ao reiniciar (por projeto).
 
 ## Como contribuir ou mexer no código?

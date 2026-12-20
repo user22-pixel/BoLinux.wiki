@@ -29,16 +29,20 @@ Menu de terminal monocromático (sem cores), no estilo do archinstall:
 
 ## O que a instalação faz
 
-1. **Particiona** gravando uma MBR com uma partição FAT16 LBA ativa a
-   partir de 1 MiB. O código MBR do SYSLINUX é embutido na compilação do
-   BoLinux (`build/gerado/mbr_bin.h`, gerado pelo `compilar.sh`).
+1. **Particiona** gravando uma MBR com uma partição ativa a partir de
+   1 MiB. O código MBR do SYSLINUX é embutido na compilação do BoLinux
+   (`build/gerado/mbr_bin.h`, gerado pelo `compilar.sh`).
 2. **Clona o disco do sistema ao vivo** (`BoLinux.img`, montado somente
    leitura em `/imagem`) para a partição: o disco recebe o sistema
-   padrão, sem as alterações feitas na RAM.
+   padrão (área FAT de boot + raiz UltraFS), sem as alterações feitas na
+   RAM.
 3. **Ajusta a inicialização:** o `syslinux.cfg` instalado passa a usar
-   `root=/dev/sda1`; a VBR FAT recebe o início real da partição no campo
-   de setores ocultos do BPB.
-4. Deixa o disco inicializável (SYSLINUX).
+   `root=/dev/sda1` e `rw`; a VBR FAT recebe o início real da partição no
+   campo de setores ocultos do BPB.
+4. **Expande o UltraFS** para toda a partição
+   (`ultrafs-expandir --deslocamento 16777216`), para o sistema usar todo
+   o espaço do disco em vez de ficar no tamanho exato da imagem.
+5. Deixa o disco inicializável (SYSLINUX).
 
 ## Segurança
 
@@ -57,8 +61,8 @@ boinstall --automatico /dev/sdb
 ## Limitações desta versão
 
 - Só BIOS/MBR (sem UEFI).
-- Uma única partição FAT16.
-- Sem LVM, criptografia ou sistemas de arquivos Linux.
+- Uma única partição (área FAT de boot + raiz UltraFS).
+- Sem LVM, criptografia ou outros sistemas de arquivos.
 - O disco instalado deve ser o primeiro no boot (`/dev/sda`), pois a
   configuração aponta para `/dev/sda1`.
 

@@ -105,8 +105,8 @@ O Limbo é baseado no QEMU, então usa as mesmas peças que ele:
 
 ### Pendrive ou hardware real
 
-A imagem é um FAT puro (sem tabela de partições), no estilo
-"superfloppy", e pode ser gravada direto em um pendrive:
+A imagem começa com uma área FAT16 de boot (sem tabela de partições), no
+estilo "superfloppy", e pode ser gravada direto em um pendrive:
 
 ```bash
 sudo dd if=BoLinux.img of=/dev/sdX bs=4M conv=fsync status=progress
@@ -135,26 +135,26 @@ A tarefa padrão de build (executada por `Ctrl+Shift+B`) é
 
 ## Abrir a imagem no gerenciador de arquivos
 
-O `BoLinux.img` é uma imagem FAT pura, sem tabela de partições, e contém
-o sistema raiz completo em diretórios e arquivos comuns. Ela pode ser
-montada diretamente:
+O `BoLinux.img` não tem tabela de partições e começa com uma área FAT16
+mínima de boot; o sistema raiz completo fica no UltraFS logo depois dela.
+A área FAT pode ser montada diretamente (mostra `/inicio`, `/syslinux`):
 
 ```bash
 sudo mount -o loop BoLinux.img /mnt/BoLinux
 find /mnt/BoLinux
-echo "texto" > /mnt/BoLinux/novo-arquivo.txt   # persiste no sistema
 sudo umount /mnt/BoLinux
 ```
 
-No Puppy, abrir a imagem pelo gerenciador de arquivos monta o conteúdo em
-`/media/...` (via udevil) e mostra o sistema inteiro: `/iniciar`,
-`/programas/bolsh`, `/bib` (bibliotecas `.bib` e carregador),
-`/configuracoes/usuarios`, `/inicio/vmlinuz` etc. Alterações feitas nos
-arquivos da imagem valem para o próximo boot.
+Para ver a raiz UltraFS, use as ferramentas do projeto direto na imagem:
 
-O FAT foi escolhido justamente porque aceita as opções `uid=`/`gid=`
-que o udevil do Puppy passa ao montar imagens - sistemas de arquivos
-Linux como ext2/ext4/btrfs rejeitam essas opções.
+```bash
+UltraFS/bin/ultrafs --deslocamento 16777216 ls -l BoLinux.img /
+UltraFS/bin/ultrafs --deslocamento 16777216 cat BoLinux.img /configuracoes/usuarios
+UltraFS/bin/fsck.ultrafs --deslocamento 16777216 BoLinux.img
+```
+
+O deslocamento (16 MiB) é o tamanho da área de boot, definido em
+`compilar.sh` (`AREA_BOOT`) e no `syslinux.cfg`.
 
 > **Atenção:** não monte a imagem enquanto o QEMU estiver rodando com ela,
 > para evitar corrupção do sistema de arquivos.
@@ -165,7 +165,7 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.1 Build 0.8.2026
+BoLinux v0.1 Build 0.9.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#

@@ -4,7 +4,7 @@ Documentação do **BoLinux** - distribuição Linux independente, mínima e
 modular, escrita em português, com kernel Linux de configuração própria e
 sistema raiz construído do zero.
 
-Versão atual: **BoLinux v0.1 - Build 0.8.2026**
+Versão atual: **BoLinux v0.1 - Build 0.9.2026**
 
 ## Começando
 
@@ -28,6 +28,7 @@ Versão atual: **BoLinux v0.1 - Build 0.8.2026**
 | [interface-grafica.md](interface-grafica.md) | O servidor gráfico `sergra` e a janela do terminal. |
 | [instalador.md](instalador.md) | O instalador `boinstall` no disco. |
 | [rede-e-pacotes.md](rede-e-pacotes.md) | Rede, repositórios, formato `.bop` e o comando `bop`. |
+| [ultrafs.md](ultrafs.md) | O UltraFS, sistema de arquivos próprio do BoLinux. |
 
 ## Referência
 

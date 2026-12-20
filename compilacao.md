@@ -30,10 +30,12 @@ O `compilar.sh` executa as seguintes etapas:
    `boinstall`/`libdisco`.
 3. **Compilação do kernel** - configura e compila `linux-7.3.9/` fora da
    árvore, com saída em `build/kernel/`.
-4. **Geração da imagem** - cria a imagem FAT com o tamanho real do conteúdo (montável
-   diretamente), copia o sistema raiz inteiro para ela, coloca o kernel em
-   `/inicio/vmlinuz`, instala o `syslinux.cfg` e o SYSLINUX. Nenhum pacote
-   é embutido: o repositório é acessado pela internet.
+4. **Geração da imagem** - monta uma área FAT16 mínima de boot (kernel em
+   `/inicio/vmlinuz`, `syslinux.cfg`, módulos do menu e SYSLINUX), grava o
+   sistema raiz inteiro no UltraFS e junta as duas áreas. O UltraFS é
+   recortado para o tamanho exato do conteúdo (`ultrafs-expandir --exato`),
+   sem espaço vazio. Nenhum pacote é embutido: o repositório é acessado
+   pela internet.
 
 ## Configuração do kernel
 
@@ -48,8 +50,9 @@ O fragmento habilita apenas o essencial:
 - rede TCP/IP (`CONFIG_NET`, `CONFIG_INET`, `CONFIG_PACKET`) com
   endereço por DHCP (`CONFIG_IP_PNP`, `CONFIG_IP_PNP_DHCP`) e placas
   e1000/e1000e/8139too/virtio-net;
-- disco IDE do QEMU e raiz FAT (`CONFIG_ATA`, `CONFIG_ATA_PIIX`,
-  `CONFIG_BLK_DEV_SD`, `CONFIG_VFAT_FS`, `CONFIG_NLS_*`);
+- disco IDE do QEMU e raiz UltraFS (`CONFIG_ATA`, `CONFIG_ATA_PIIX`,
+  `CONFIG_BLK_DEV_SD`, `CONFIG_ULTRAFS_FS`) - o FAT continua habilitado
+  (`CONFIG_VFAT_FS`, `CONFIG_NLS_*`) apenas para a área de boot;
 - sem initramfs (`CONFIG_BLK_DEV_INITRD=n`);
 - `procfs`, `devtmpfs` (montados em `/info` e `/dis`) e `tmpfs` (raiz em
   RAM no modo ao vivo) - e `sysfs` habilitado no kernel (exigido pelo
@@ -65,11 +68,12 @@ O fragmento habilita apenas o essencial:
 O `syslinux.cfg` passa ao kernel:
 
 ```
-console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=vfat ro rootwait=15 ip=dhcp init=/iniciar
+console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=ultrafs rootflags=offset=16777216 ro rootwait=15 ip=dhcp init=/iniciar
 ```
 
-Ou seja: a própria imagem FAT é montada como sistema raiz, somente
-leitura, e o PID 1 é o `/iniciar` que está nela. No modo ao vivo o init
+Ou seja: o UltraFS é montado como sistema raiz (começando depois da área
+FAT de boot, em `offset=16777216`), somente leitura, e o PID 1 é o
+`/iniciar` que está nele. No modo ao vivo o init
 copia o sistema para a RAM; no sistema instalado ele remonta a partição
 em leitura e escrita. O `quiet` suprime as mensagens informativas do
 kernel (como a calibração do TSC); avisos e erros continuam aparecendo.

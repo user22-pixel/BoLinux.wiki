@@ -61,7 +61,7 @@ formato = 1
 [pacote]
 nome = bolsh
 versao = 0.1.0
-build = 0.8.2026
+build = 0.9.2026
 arquitetura = x86_64
 descricao = Shell interativo do BoLinux
 dependencia = libbo >= 0.1.0
@@ -102,7 +102,7 @@ Campos de cada `[pacote]` no índice:
 | --- | --- | --- |
 | `nome` | sim | Nome do pacote. |
 | `versao` | sim | Versão (comparável por partes: `0.2 < 0.10`). |
-| `build` | não | Identidade da compilação (ex.: `0.8.2026`). |
+| `build` | não | Identidade da compilação (ex.: `0.9.2026`). |
 | `arquitetura` | sim | `x86_64`, `qualquer` etc. |
 | `descricao` | não | Descrição curta. |
 | `data` | não | Data de publicação (ISO 8601, UTC). |

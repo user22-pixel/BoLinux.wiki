@@ -10,7 +10,7 @@ BoLinux v0.1 a partir do código-fonte.
 | Linux x86_64 | O kernel é compilado para x86_64. |
 | Acesso root (`sudo`) | O `compilar.sh` monta a imagem de disco com `losetup` + `mount`. |
 | Dispositivos de loop | Necessários para formatar e popular a imagem de disco. |
-| ~3 GB de espaço livre | Kernel 1,8 GB + build ~130 MB + imagem 32 MiB + margem. |
+| ~3 GB de espaço livre | Kernel 1,8 GB + build ~130 MB + imagem (~16 MiB de boot + raiz) + margem. |
 | ~512 MB de RAM para o QEMU | A execução padrão usa 256 MB (`-m 256M`). |
 
 ## Ferramentas de compilação
@@ -31,7 +31,7 @@ BoLinux v0.1 a partir do código-fonte.
 
 | Ferramenta | Pacote | Uso no projeto |
 | --- | --- | --- |
-| `mkfs.vfat` | `dosfstools` | Formata a imagem FAT. |
+| `mkfs.vfat` | `dosfstools` | Formata a área FAT de boot. |
 | `losetup` | `util-linux` | Associa a imagem a um dispositivo de loop. |
 | `mount`, `umount` | `util-linux` | Monta a imagem para instalar o sistema. |
 | `syslinux` | `syslinux` | Instala o carregador de boot (BIOS) na imagem. |

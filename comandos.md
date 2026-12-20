@@ -67,7 +67,7 @@ fora dela, `sair` não aparece. Cada comando só existe onde faz sentido.
 ### `limpar`
 
 Limpa a tela e reexibe a identificação da distribuição
-(`BoLinux v0.1 Build 0.8.2026`).
+(`BoLinux v0.1 Build 0.9.2026`).
 
 ### `desligar` / `reiniciar`
 
@@ -94,6 +94,8 @@ encerrado com `Ctrl+A` e depois `X`.
 ### `boinstall`
 
 - Executa `/programas/boinstall` com os argumentos dados.
+- Ao sair do instalador, a tela é limpa e a identificação do BoLinux
+  (`BoLinux v0.1 Build 0.9.2026`) volta a aparecer com o prompt.
 - Só funciona no sistema ao vivo (`BoLinux.img`); se o BoLinux já está
   instalado no disco, o comando se recusa a abrir.
 - Veja [instalador.md](instalador.md).

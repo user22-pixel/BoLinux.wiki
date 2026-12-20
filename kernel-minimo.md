@@ -25,7 +25,7 @@ A compilação é **fora da árvore** (`make O=build/kernel`), então
 | Teclado | `INPUT`, `INPUT_KEYBOARD`, `KEYBOARD_ATKBD` | Teclado do console. |
 | Mouse | `INPUT_MOUSE`, `MOUSE_PS2`, `INPUT_MOUSEDEV` | Mouse PS/2 do QEMU entregue em `/dev/input/mice`. |
 | Execução | `BINFMT_ELF`, `BINFMT_SCRIPT` | Rodar os programas ELF do BoLinux. |
-| Disco e FAT | `BLOCK`, `ATA`, `ATA_PIIX`, `SATA_AHCI`, `SCSI`, `BLK_DEV_SD`, `VFAT_FS`, `NLS_*` | Discos IDE e SATA (QEMU, VirtualBox) e raiz FAT. |
+| Disco, UltraFS e FAT de boot | `BLOCK`, `ATA`, `ATA_PIIX`, `SATA_AHCI`, `SCSI`, `BLK_DEV_SD`, `ULTRAFS_FS`, `VFAT_FS`, `NLS_*` | Discos IDE e SATA (QEMU, VirtualBox) e raiz FAT. |
 | USB | `USB`, `XHCI/EHCI/OHCI/UHCI_HCD`, `USB_STORAGE`, `HID`, `USB_HID` | Boot de pendrive em máquinas reais. |
 | Sistemas de arquivos | `PROC_FS`, `DEVTMPFS`, `DEVTMPFS_MOUNT`, `SYSFS`, `SHMEM`, `TMPFS` | `/info`, `/dis` e a raiz em RAM no modo ao vivo. |
 | Desligar/reiniciar | `ACPI`, `PCI` | `desligar` e `reiniciar`. |
@@ -38,7 +38,8 @@ A compilação é **fora da árvore** (`make O=build/kernel`), então
 - **Sem módulos:** tudo o que é necessário está embutido no `bzImage`;
   não há `/lib/modules` no sistema.
 - **Sem initramfs** (`CONFIG_BLK_DEV_INITRD=n`): a raiz é a própria
-  imagem FAT (ou a partição instalada), montada direto pelo kernel.
+  raiz UltraFS (na imagem ou na partição instalada), montada direto
+  pelo kernel; a área FAT de boot existe só para o SYSLINUX.
 - **`sysfs` habilitado mas não montado:** é exigido pela enumeração de
   dispositivos USB. O BoLinux monta apenas `proc`, `devtmpfs`, `devpts` e
   `tmpfs`.
