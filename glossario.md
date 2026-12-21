@@ -47,10 +47,9 @@ Termos usados na documentação e no sistema BoLinux.
 | **Sistema instalado** | Rodar a partir da partição do disco, com alterações persistentes. |
 | **FAT** | Sistema de arquivos convencional; o BoLinux não o usa - nem o bootloader. |
 | **AHCI / SATA** | Controlador de disco SATA; o AHCI é o modo padrão da VirtualBox. |
-| **MBR** | Setor de boot do disco (primeiros 512 bytes), com a tabela de partições. |
-| **VBR** | Setor de boot da partição, com o carregador inicial. |
-| **BPB** | Bloco de parâmetros do BIOS no setor de boot FAT (formato antigo, não usado pelo BoLinux). |
-| **MBR** | Primeiro setor do disco, com a tabela de partições; o BoLinux usa só a tabela (sem código de boot). |
+| **GPT** | Tabela de partições usada pelo BoLinux (padrão UEFI), com cópia de reserva no fim do disco. |
+| **MBR protetora** | Primeiro setor do disco na GPT: uma entrada 0xEE cobrindo o disco, exigida pela especificação (sem código de boot). |
+| **ESP** | Partição EFI System (FAT) onde o firmware procura o bootloader (`/EFI/BOOT/BOOTX64.EFI`). |
 | **UEFI** | Firmware de inicialização usado pelo BoLinux (via OVMF no QEMU). |
 | **SYSLINUX** | Bootloader clássico cuja aparência de menu o BoIniciar reproduz; não é usado pelo BoLinux. |
 | **BoIniciar** | Bootloader próprio do BoLinux, UEFI, que lê o kernel do UltraFS. |
@@ -72,10 +71,9 @@ Termos usados na documentação e no sistema BoLinux.
 
 | Termo | Significado |
 | --- | --- |
-| **VGA** | Adaptador de vídeo padrão; o console de texto do BoLinux. |
-| **Bochs VBE** | Interface programável de vídeo do QEMU usada pelo `sergra`. |
-| **VBE** | Extensões do BIOS de vídeo. |
-| **`Y_OFFSET`** | Deslocamento da área gráfica na memória de vídeo para não apagar o console de texto. |
+| **GOP** | Protocolo gráfico do firmware UEFI: a tela do console e do `sergra` (`/dev/fb0`). |
+| **Framebuffer** | Área de memória que representa a tela; o `sergra` desenha nela via `/dev/fb0`. |
+| **`KD_GRAPHICS` / `KD_TEXT`** | Modos do console: gráfico (o kernel não desenha na tela) e texto (o kernel redesenha do buffer). |
 | **Pty** | Par de pseudo-terminais (mestre/escravo) que simula um terminal para o `bolsh` da janela. |
 | **`ptmx` / `pts`** | Mestre dos pseudo-terminais (`/dis/ptmx`) e diretório das escravas (`/dis/pts`). |
 | **`TIOCSCTTY` / `setsid`** | Torna o pty o terminal de controle da sessão do shell. |
@@ -105,10 +103,10 @@ Termos usados na documentação e no sistema BoLinux.
 | Termo | Significado |
 | --- | --- |
 | **QEMU** | Emulador usado para rodar o BoLinux (`qemu-system-x86_64`). |
-| **VirtualBox** | Hipervisor da Oracle; roda o BoLinux com disco IDE ou SATA (AHCI) e firmware BIOS. |
+| **VirtualBox** | Hipervisor da Oracle; roda o BoLinux com disco IDE ou SATA (AHCI) e firmware UEFI. |
 | **Limbo PC Emulator** | Emulador de PC para Android baseado no QEMU. |
 | **VDI** | Formato de disco virtual da VirtualBox (`VBoxManage convertfromraw ... --format VDI`). |
-| **SeaBIOS** | Firmware BIOS do QEMU. |
+| **SeaBIOS** | Firmware BIOS padrão do QEMU; o BoLinux usa o OVMF (UEFI). |
 | **`rodar.sh`** | Script que executa a imagem no QEMU. |
 | **`compilar.sh`** | Script que compila tudo e gera o `BoLinux.img`. |
 | **`UltraFS`** | Sistema de arquivos próprio do BoLinux (assinatura `ULTRAFS`, journal, CRC32C, extensões). |

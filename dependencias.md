@@ -26,7 +26,7 @@ BoLinux v0.2 a partir do código-fonte.
 | `truncate`, `dd`, `find` | `coreutils` / `findutils` | Criação da imagem e coleta de arquivos. |
 | `mkfs.vfat` | `dosfstools` | Formata a ESP (16 MiB) embutida na imagem. |
 | `mmd`, `mcopy` | `mtools` | Copia `/EFI/BOOT/BOOTX64.EFI` para a ESP sem montá-la. |
-| `sfdisk` | `fdisk` (util-linux) | Cria a MBR da imagem de pendrive (`BoLinux-uefi.img`). |
+| `sfdisk` | `fdisk` (util-linux) | Cria a tabela GPT da imagem (`BoLinux.img`). |
 
 ## Emulador (execução)
 

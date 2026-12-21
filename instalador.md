@@ -29,10 +29,10 @@ Menu de terminal monocromático (sem cores), no estilo do archinstall:
 
 ## O que a instalação faz
 
-1. **Particiona** gravando uma MBR com duas partições a partir de 1 MiB
-   (sem código de boot: a inicialização é do firmware UEFI):
-   - **ESP** (tipo `0xEF`, 16 MiB) para o bootloader;
-   - **Linux** (tipo `0x83`) para o sistema UltraFS.
+1. **Particiona** gravando uma tabela GPT com duas partições a partir de
+   1 MiB (sem código de boot: a inicialização é do firmware UEFI):
+   - **ESP** (tipo EFI System, 16 MiB) para o bootloader;
+   - **Linux** (tipo Linux filesystem) para o sistema UltraFS.
 2. **Grava a ESP** com o conteúdo da ESP do sistema em execução (FAT com
    `/EFI/BOOT/BOOTX64.EFI`, que é o BoIniciar): o firmware UEFI inicia o
    disco pelo caminho padrão, sem precisar de entrada na NVRAM.
@@ -89,7 +89,7 @@ e depois reinicie escolhendo o disco instalado no QEMU.
 | `sistema/boinstall/boinstall.c` | Menus e fluxo da instalação. |
 | `sistema/boinstall/menu.c/.h` | Interface de terminal (menus, avisos, progresso). |
 | `sistema/boinstall/instalar.c/.h` | Cópia do sistema e ajuste da inicialização. |
-| `sistema/biblioteca/disco.c/.h` | Discos, MBR e partições (`libdisco.bib`). |
+| `sistema/biblioteca/disco.c/.h` | Discos, GPT e partições (`libdisco.bib`). |
 | `sistema/biblioteca/terminal.c/.h` | Modo bruto e teclas (`libterminal.bib`). |
 
 Veja também [execucao.md](execucao.md#instalando-no-disco-boinstall).

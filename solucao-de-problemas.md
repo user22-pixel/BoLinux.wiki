@@ -66,7 +66,7 @@ página do assunto ([compilacao.md](compilacao.md),
 | --- | --- | --- |
 | `sergra: use "sergra -bolsh"` | Argumento errado/ausente | Use exatamente `sergra -bolsh`. |
 | `já está ativo nesta janela` | Tentativa de abrir janela dentro da janela | Use `sair` (ou Alt Gr) para fechar a atual primeiro. |
-| Tela embaralhada ao voltar ao texto | - | O `sergra` restaura os registradores do VGA; se persistir, reinicie o sistema. |
+| Tela embaralhada ao voltar ao texto | - | O `sergra` devolve o console ao modo texto (`KD_TEXT`), que redesenha a tela; se persistir, reinicie o sistema. |
 | Mouse não responde | Kernel sem `mousedev` | Use a configuração do projeto (`kernel/bolinux.fragmento`) e recompile. |
 
 ## Outros emuladores (VirtualBox, Limbo)
@@ -78,13 +78,13 @@ página do assunto ([compilacao.md](compilacao.md),
 | Kernel não encontra a raiz | Imagem crua usada sem instalar, com outro disco à frente | Ao vivo, a raiz é `/dev/sda`: remova outros discos ou deixe o BoLinux como primeiro. Instalado, a raiz vem do `PARTUUID` e qualquer disco serve. |
 | Sem rede na VirtualBox | Modelo de placa não suportado | Use Intel PRO/1000 (e1000), PCnet, RTL8139 ou virtio-net. |
 | Sem rede no Limbo | Modelo de placa não suportado | Use NE2000, PCnet, RTL8139, e1000 ou virtio-net. |
-| A janela do `sergra` não abre | Falta o Bochs VBE do QEMU | O console de texto continua funcionando; use QEMU ou Limbo para o `sergra`. |
+| A janela do `sergra` não abre | Falta framebuffer de console (`/dev/fb0`) | O console de texto continua funcionando; rode em UEFI com console gráfico (GOP). |
 
 ## Hardware real (notebook)
 
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
-| `sergra` diz que não pode entrar no modo de vídeo | O `sergra` usa VGA/Bochs VBE, que não existe em UEFI real | Use o console de texto; o gráfico é suportado no QEMU. |
+| `sergra` diz que não pode entrar no modo de vídeo | Sem framebuffer de console (`/dev/fb0`) | Use o console de texto ou um firmware que ofereça console gráfico (GOP). |
 | Rede cabeada sem conexão (`bop listar` falha) | Driver da placa ausente no kernel | Identifique a placa (`lspci`) e habilite o driver no fragmento (RTL8111/8168 = `r8169`). |
 | `reiniciar` não reinicia ou demora | Reset ACPI/EFI do firmware | Desligue pelo botão; em investigação. |
 | Letras piscando ao digitar | Redesenho da linha inteira no framebuffer lento | Corrigido: o shell ecoa só o caractere digitado no fim da linha. |

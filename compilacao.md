@@ -38,7 +38,7 @@ O `compilar.sh` executa as seguintes etapas:
    espaço vazio. Uma ESP FAT16 de 16 MiB (com
    `/EFI/BOOT/BOOTX64.EFI` = BoIniciar.efi, via `mkfs.vfat` +
    `mmd`/`mcopy`) é gravada na primeira partição, e o UltraFS na segunda:
-   `BoLinux.img` é um disco UEFI completo (MBR), usado tanto pelo QEMU
+   `BoLinux.img` é um disco UEFI completo (GPT), usado tanto pelo QEMU
    quanto por `dd` em pendrive/hardware real. Nenhum pacote é embutido:
    o repositório é acessado pela internet.
 
@@ -68,7 +68,7 @@ Em seguida, `make olddefconfig` resolve as dependências.
 O fragmento habilita apenas o essencial:
 
 - x86_64, SMP e multiusuário;
-- console serial (8250) e console de vídeo (VT/VGA);
+- console serial (8250) e console de vídeo (VT/framebuffer);
 - rede TCP/IP (`CONFIG_NET`, `CONFIG_INET`, `CONFIG_PACKET`) com
   endereço por DHCP (`CONFIG_IP_PNP`, `CONFIG_IP_PNP_DHCP`) e placas
   e1000/e1000e/8139too/virtio-net;
@@ -83,8 +83,6 @@ O fragmento habilita apenas o essencial:
   RAM no modo ao vivo) - e `sysfs` habilitado no kernel (exigido pelo
   USB), mas não montado;
 - ACPI (desligar/reiniciar) e PCI;
-- `CONFIG_DEVMEM` (sem `STRICT_DEVMEM`) e `CONFIG_X86_IOPL_IOPERM`, usados
-  pelo `sergra` para acessar a memória de vídeo e as portas do VGA;
 - `CONFIG_MOUSE_PS2` + `CONFIG_INPUT_MOUSEDEV`: o mouse PS/2 do QEMU,
   entregue ao `sergra` em `/dev/input/mice`;
 - chamadas de sistema usadas pela libc (futex, epoll, signalfd etc.);

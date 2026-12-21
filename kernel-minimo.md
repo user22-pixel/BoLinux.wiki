@@ -20,8 +20,8 @@ A compilação é **fora da árvore** (`make O=build/kernel`), então
 | Grupo | Opções principais | Para quê |
 | --- | --- | --- |
 | Plataforma | `64BIT`, `SMP`, `NR_CPUS=4`, `MULTIUSER` | x86_64 com mais de um processador. |
-| Consoles | `TTY`, `VT`, `VT_CONSOLE`, `VGA_CONSOLE`, `SERIAL_8250`, `SERIAL_8250_CONSOLE` | Console de vídeo (tty1) e serial (ttyS0). |
-| Gráfico | `X86_IOPL_IOPERM`, `DEVMEM` (sem `STRICT_DEVMEM`) | O `sergra` acessa a memória de vídeo e as portas do VGA. |
+| Consoles | `TTY`, `VT`, `VT_CONSOLE`, `SERIAL_8250`, `SERIAL_8250_CONSOLE` | Console de vídeo (tty1) e serial (ttyS0). |
+| Gráfico | `FB`, `FB_EFI`, `FRAMEBUFFER_CONSOLE`, `FB_DEVICE` | Console gráfico e tela do `sergra` pelo framebuffer da UEFI (`/dev/fb0`). |
 | Teclado | `INPUT`, `INPUT_KEYBOARD`, `KEYBOARD_ATKBD` | Teclado do console. |
 | Mouse | `INPUT_MOUSE`, `MOUSE_PS2`, `INPUT_MOUSEDEV` | Mouse PS/2 do QEMU entregue em `/dev/input/mice`. |
 | Execução | `BINFMT_ELF`, `BINFMT_SCRIPT` | Rodar os programas ELF do BoLinux. |

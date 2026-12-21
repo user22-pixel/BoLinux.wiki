@@ -33,12 +33,12 @@ BoLinux/
 │
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/               Fontes das bibliotecas do sistema (.bib)
-│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.2 Build 0.12.2026
+│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.2 Build 0.13.2026
 │   │   ├── terminal.h/.c         libterminal: modo bruto e leitura de teclas
-│   │   ├── grafica.h/.c          libgrafica: modo gráfico VGA/Bochs VBE
+│   │   ├── grafica.h/.c          libgrafica: tela gráfica (framebuffer UEFI)
 │   │   ├── rede.h/.c            librede: endereço local, DNS e HTTP
 │   │   ├── pacote.h/.c          libpacote: pacotes .bop e SHA-256
-│   │   └── disco.h/.c            libdisco: discos, MBR e partições
+│   │   └── disco.h/.c            libdisco: discos, GPT e partições
 │   ├── init/
 │   │   └── init.c                Processo init (PID 1)
 │   ├── sergra/
@@ -126,8 +126,8 @@ partição do disco):
 │   ├── libc.so.6            biblioteca C (upstream, mantém o nome)
 │   ├── libbo.bib            identidade da distribuição
 │   ├── libterminal.bib      terminal e teclado
-│   ├── libgrafica.bib       modo gráfico VGA/Bochs VBE
-│   ├── libdisco.bib         discos, MBR e partições
+│   ├── libgrafica.bib       tela gráfica (framebuffer UEFI)
+│   ├── libdisco.bib         discos, GPT e partições
 │   ├── libbolsh.bib         tabela e comandos do shell
 │   ├── librede.bib          rede: endereço local, DNS, HTTP e HTTPS
 │   ├── libpacote.bib        pacotes .bop, SHA-256 e assinaturas

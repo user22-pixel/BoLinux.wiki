@@ -1,8 +1,9 @@
 # Interface gráfica: o `sergra`
 
-O BoLinux não tem servidor X nem DRM/fbdev. A interface gráfica é o
-**`sergra`**, um servidor gráfico próprio que desenha uma janela no modo
-gráfico VGA e roda o `bolsh` dentro dela, em um pseudo-terminal.
+O BoLinux não tem servidor X nem DRM. A interface gráfica é o
+**`sergra`**, um servidor gráfico próprio que desenha uma janela na tela
+gráfica (framebuffer da UEFI) e roda o `bolsh` dentro
+dela, em um pseudo-terminal.
 
 ## Como abrir
 
@@ -17,12 +18,13 @@ comando `sair` passa a existir.
 ## O que acontece
 
 - O `sergra` é um programa separado, em `/programas/sergra`.
-- Ele sai do modo texto e liga o modo gráfico pelo **Bochs VBE** (interface
-  programável da placa VGA do QEMU), em 1366×768×32. O QEMU alinha a
-  largura em múltiplos de 8, então a tela efetiva fica 1360×768.
-- A área gráfica é posicionada depois dos primeiros 256 KB da memória de
-  vídeo (`Y_OFFSET`), onde ficam o texto e as fontes do console - o
-  console de texto nunca é apagado.
+- Ele pede a tela à `libgrafica.bib`: usa o framebuffer que o firmware
+  UEFI deixou pronto (`/dev/fb0`, `efifb`), na resolução do firmware
+  (ex.: 1280×800 no OVMF do QEMU) e no formato de pixel informado pelo
+  driver (32 ou 16 bits). Nada de VGA/BIOS.
+- Enquanto desenha, o terminal fica em `KD_GRAPHICS`: o console não
+  escreve no framebuffer (sem texto nem cursor piscando por cima da
+  janela).
 - Uma janela com moldura, barra de título, botão X e área de texto é
   desenhada, e o `bolsh` roda dentro dela via pty:
   - o `sergra` abre `/dis/ptmx`;
@@ -62,7 +64,7 @@ A saída do `bolsh` é interpretada por `emulador.c`:
   caractere chega dividido entre duas leituras);
 - cada code point vira o glifo da fonte pela tabela do próprio console
   (`GIO_UNIMAP`), desenhado com a fonte 8x16 (`fonte.c`, obtida por
-  `KDFONTOP`, com leitura do plano 2 da memória VGA como reserva).
+  `KDFONTOP`).
 
 ## Rolagem e barra de rolagem
 
@@ -99,16 +101,13 @@ nativa do kernel) por um teclado virtual (`uinput`). No console serial
 O `sergra`:
 
 1. encerra o `bolsh` da janela;
-2. desliga o VBE;
-3. restaura todos os registradores do controlador VGA (sequenciador,
-   CRTC, gráfico e atributos), salvos antes de entrar no modo gráfico,
-   devolvendo o console de texto intacto.
+2. devolve o terminal a `KD_TEXT` - o console se redesenha sozinho do
+   próprio buffer, então o texto volta intacto sem precisar salvar a tela.
 
 ## Dependências do kernel
 
-- `/dev/mem` (`CONFIG_DEVMEM`, sem `STRICT_DEVMEM`) para mapear a memória
-  de vídeo;
-- permissão de portas de I/O (`CONFIG_X86_IOPL_IOPERM`);
+- framebuffer do console UEFI (`CONFIG_FB`, `CONFIG_FB_EFI`,
+  `CONFIG_FRAMEBUFFER_CONSOLE` e `CONFIG_FB_DEVICE`, que cria `/dev/fb0`);
 - mouse PS/2 (`CONFIG_MOUSE_PS2` + `CONFIG_INPUT_MOUSEDEV`).
 
 Tudo isso está no fragmento do kernel - veja [kernel-minimo.md](kernel-minimo.md).
@@ -121,5 +120,5 @@ Tudo isso está no fragmento do kernel - veja [kernel-minimo.md](kernel-minimo.m
 | `sistema/sergra/janela.c/.h` | Janela comum: moldura, título, X, mover e redimensionar. |
 | `sistema/sergra/emulador.c/.h` | Tela de texto da janela (UTF-8 e sequências ANSI). |
 | `sistema/sergra/fonte.c/.h` | Fonte 8x16 do console. |
-| `sistema/biblioteca/grafica.c/.h` | Modo gráfico VGA/Bochs VBE (`libgrafica.bib`). |
+| `sistema/biblioteca/grafica.c/.h` | Tela gráfica pelo framebuffer da UEFI (`libgrafica.bib`). |
 | `sistema/biblioteca/terminal.c/.h` | Modo bruto e teclas (`libterminal.bib`). |

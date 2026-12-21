@@ -30,8 +30,8 @@ dinamicamente:
 | --- | --- |
 | `libbo.bib` | Identidade da distribuição (`versao.c`). |
 | `libterminal.bib` | Modo bruto e leitura de teclas (usada pelo `boinstall` e pelo `sergra`). |
-| `libgrafica.bib` | Modo gráfico VGA/Bochs VBE (usado pelo `sergra`). |
-| `libdisco.bib` | Discos, MBR e partições (usada pelo `boinstall` e pelo init). |
+| `libgrafica.bib` | Tela gráfica pelo framebuffer da UEFI (`/dev/fb0`), usada pelo `sergra`. |
+| `libdisco.bib` | Discos, GPT e partições (usada pelo `boinstall` e pelo init). |
 | `libbolsh.bib` | Tabela e comandos internos do shell (compilada de `tabela.c` + `comandos/*.c`). |
 | `librede.bib` | Rede em espaço de usuário: IPv4 local, DNS, HTTP e HTTPS (TLS do OpenSSL). |
 | `libpacote.bib` | Pacotes `.bop`: manifesto, SHA-256, extração verificada e assinaturas Ed25519. |

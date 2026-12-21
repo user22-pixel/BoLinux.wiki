@@ -9,7 +9,7 @@ Veja [visao-geral.md](visao-geral.md).
 
 ## Qual é a versão atual?
 
-**BoLinux v0.2 - Build 0.12.2026**. A versão fica em
+**BoLinux v0.2 - Build 0.13.2026**. A versão fica em
 `sistema/biblioteca/versao.h` e aparece no menu do bootloader, na tela do
 init, no shell e na documentação.
 
@@ -79,8 +79,8 @@ gravado. Para persistir, instale no disco com o `boinstall`. Veja
 ## Como instalo o BoLinux em um disco?
 
 No sistema ao vivo: `boinstall`. Ele particiona, copia o sistema, expande o
-UltraFS para todo o disco e deixa tudo inicializável. Só BIOS/MBR, uma
-partição. Veja [instalador.md](instalador.md).
+UltraFS para todo o disco e deixa tudo inicializável. Usa GPT (padrão
+UEFI), sem BIOS legado. Veja [instalador.md](instalador.md).
 
 ## Como saio do QEMU?
 
@@ -151,7 +151,7 @@ Resumo da v0.2 (lista completa em
 - sem interface gráfica além da janela do `sergra`;
 - raiz UltraFS com permissões e links, mas o driver da v0.2 não tem mmap
   de escrita, ACLs nem xattrs (`/dis` é `devtmpfs` em memória);
-- instalador grava MBR com ESP (16 MiB) + UltraFS (expandido na
+- instalador grava GPT com ESP (16 MiB) + UltraFS (expandido na
   instalação); boot UEFI por `/EFI/BOOT/BOOTX64.EFI` e raiz por
   `PARTUUID`;
 - alterações no modo ao vivo somem ao reiniciar (por projeto).

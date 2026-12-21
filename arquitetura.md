@@ -11,7 +11,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
  Firmware (UEFI/OVMF)
         │
         ▼
- BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.12.2026"
+ BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.13.2026"
         │                 lê /inicio/vmlinuz do UltraFS
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -21,7 +21,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.2 Build 0.12.2026"
+        │  exibe "BoLinux v0.2 Build 0.13.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -45,7 +45,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
   NVMe) e em qualquer ordem de enumeração.
 - O menu reproduz a aparência do menu clássico do SYSLINUX (caixa azul,
   título em ciano, barra de seleção branca e contagem regressiva) e exibe o
-  título `BoLinux` e a entrada visível `BoLinux v0.2 Build 0.12.2026`.
+  título `BoLinux` e a entrada visível `BoLinux v0.2 Build 0.13.2026`.
 - A entrada visível é apenas informativa e desativada: Enter não inicia
   nada. A entrada real é oculta e iniciada ao fim da contagem de 3
   segundos, que é absoluta: nenhuma tecla a cancela.
@@ -62,7 +62,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
 - Sem módulos: tudo o que é necessário está embutido no `bzImage`.
 - `CONFIG_LOCALVERSION="-BoLinux"` adiciona a identidade ao nome do
   kernel (`uname -r` → `7.3.9-BoLinux`).
-- Console serial 8250 e console de vídeo VT/VGA habilitados.
+- Console serial 8250 e console de vídeo VT com framebuffer habilitados.
 - ACPI habilitado para desligar e reiniciar.
 - Rede TCP/IP embutida (`CONFIG_NET`, `CONFIG_INET`), com endereço
   configurado no boot por DHCP (`ip=dhcp`, `CONFIG_IP_PNP_DHCP`), placas
@@ -158,8 +158,9 @@ sistema (`read`, `write`, `fork`, `execve`, `waitpid`...).
 - `libbo.bib`: identidade da distribuição (`versao.c`).
 - `libterminal.bib`: modo bruto e leitura de teclas (usada pelo
   `boinstall` e pelo `sergra`).
-- `libgrafica.bib`: modo gráfico VGA/Bochs VBE (usada pelo `sergra`).
-- `libdisco.bib`: discos, MBR e partições (usada pelo `boinstall` e pelo
+- `libgrafica.bib`: tela gráfica pelo framebuffer da UEFI (usada pelo
+  `sergra`).
+- `libdisco.bib`: discos, GPT e partições (usada pelo `boinstall` e pelo
   comando `boinstall` do shell).
 - `libbolsh.bib`: tabela e comandos internos do shell.
 - `librede.bib`: rede em espaço de usuário - endereço local, resolução de
@@ -208,13 +209,11 @@ trata o sinal, fecha o pty e restaura o console de texto.
 O programa é implementado em `sistema/sergra/` (`sergra.c`, `emulador.c`
 e `fonte.c`):
 
-- sai do modo texto e liga o modo gráfico pelo Bochs VBE (interface
-  programável da placa VGA do QEMU), em 1366×768×32;
-- o QEMU alinha a largura em múltiplos de 8, então a tela efetiva fica
-  1360×768;
-- a área gráfica é posicionada depois dos primeiros 256 KB da memória de
-  vídeo (`Y_OFFSET`), onde ficam o texto e as fontes do console - assim o
-  console de texto nunca é apagado;
+- liga a tela gráfica pela `libgrafica.bib`, que usa o framebuffer da
+  UEFI (`/dev/fb0`, `efifb`) na resolução e no formato de pixel
+  informados pelo driver;
+- toma o terminal em `KD_GRAPHICS` enquanto desenha (o console não
+  escreve no framebuffer) e o devolve em `KD_TEXT` na saída;
 - desenha uma janela (moldura, barra de título com botão de fechar X e
   área de texto) com o `bolsh` rodando dentro, em um pseudo-terminal
   (pty): o `sergra` abre `/dis/ptmx`, o init monta o devpts em `/dis/pts`
@@ -233,8 +232,7 @@ e `fonte.c`):
   code points Unicode - inclusive quando um caractere chega dividido
   entre duas leituras - e o `sergra` converte cada code point no glifo da
   fonte pela tabela do próprio console (`GIO_UNIMAP`), desenhado com a
-  fonte 8x16 (`fonte.c`, obtida por `KDFONTOP`, com leitura do plano 2 da
-  memória VGA como reserva);
+  fonte 8x16 (`fonte.c`, obtida por `KDFONTOP`);
 - o teclado chega no modo `K_MEDIUMRAW` (keycodes do kernel, com o bit
   `0x80` no soltar), é traduzido para ASCII e sequências de terminal
   (teclado US, com Shift, Caps Lock, Ctrl e setas) e escrito no pty;
@@ -256,14 +254,11 @@ e `fonte.c`):
   oferecido pelo `CONFIG_INPUT_MOUSEDEV` do fragmento do kernel; o laço
   usa `select()` para atender teclado, mouse e pty ao mesmo tempo;
 - espera a tecla Alt Gr;
-- na saída, encerra o `bolsh` da janela, desliga o VBE e restaura todos os
-  registradores do controlador VGA (sequenciador, CRTC, gráfico e
-  atributos), salvos antes de entrar no modo gráfico, devolvendo o console
-  de texto intacto;
+- na saída, encerra o `bolsh` da janela e devolve o terminal a `KD_TEXT`
+  (o console se redesenha do próprio buffer);
 - a tecla Alt Gr é lida no modo bruto pelo keycode `KEY_RIGHTALT` (100;
   a sequência AT `E0 38` também é aceita), com o terminal em modo bruto;
-- depende de `/dev/mem` (mapa da memória de vídeo) e das permissões de
-  porta de I/O (`CONFIG_X86_IOPL_IOPERM`);
+- depende do framebuffer do console UEFI (`/dev/fb0`);
 - o modo gráfico fica em `/bib/libgrafica.bib` e o tratamento do
   terminal em `/bib/libterminal.bib`; o `sergra` cuida do teclado, do
   mouse, da janela e do pty.
@@ -281,9 +276,9 @@ programa separado `/programas/boinstall`, implementado em
 - opções do menu principal: Configuração de disco, Gerenciador de
   inicialização (BoIniciar, o bootloader UEFI do BoLinux), Kernel (um
   kernel existente em `/inicio`) e Instalar;
-- particiona gravando uma MBR com a ESP (16 MiB, tipo `0xEF`) e a
-  partição Linux a partir de 17 MiB, sem código de boot (a inicialização
-  é do firmware UEFI);
+- particiona gravando uma tabela GPT com a ESP (16 MiB, tipo EFI System)
+  e a partição Linux a partir de 17 MiB, sem código de boot (a
+  inicialização é do firmware UEFI);
 - grava a ESP com o conteúdo da ESP do sistema em execução (FAT com
   `/EFI/BOOT/BOOTX64.EFI`) e
   clona o disco do sistema ao vivo (`BoLinux.img`, montado somente
@@ -299,7 +294,7 @@ programa separado `/programas/boinstall`, implementado em
   uma partição (sistema já instalado), o comando e o programa se recusam
   a abrir;
 - `--automatico <disco>` instala sem menus (usado nos testes no QEMU);
-- usa `/bib/libdisco.bib` (discos, MBR, partições) e
+- usa `/bib/libdisco.bib` (discos, GPT, partições) e
   `/bib/libterminal.bib` (modo bruto e teclas).
 
 ## Decisões de projeto
@@ -323,7 +318,7 @@ programa separado `/programas/boinstall`, implementado em
 | Bibliotecas com extensão própria `.bib` em `/bib` | Identidade própria do sistema; a biblioteca fica armazenada na imagem, além de ser ligada aos programas. |
 | Shell separado do kernel, em espaço de usuário | O kernel não contém shell; o `bolsh` é um processo ELF comum, iniciado por `execve` e limitado às chamadas de sistema. |
 | Shell próprio em vez de BusyBox | Modularidade didática, cada comando em um arquivo, tudo em português. |
-| Servidor gráfico direto no Bochs VBE | Programa separado do shell; mantém o kernel mínimo (sem DRM/fbdev) e o console de texto continua sendo o vgacon. |
+| Servidor gráfico direto no framebuffer | Programa separado do shell; usa o `efifb` da UEFI e mantém o kernel mínimo, sem DRM. |
 | Instalação clonando o sistema em execução | Copia o sistema padrão para o disco sem reinstalar programas; o `boiniciar.conf` é ajustado para a partição instalada. |
 | Sem tabela de partições na imagem | O volume UltraFS ocupa a imagem inteira; o BoIniciar o encontra diretamente pelos protocolos de bloco. |
 | Build fora da árvore do kernel | Mantém `linux-7.3.9/` intacto. |

@@ -27,7 +27,7 @@ ferramentas, driver do kernel, testes e documentação detalhada
 
 ## Como o BoLinux usa
 
-A imagem `BoLinux.img` é um disco UEFI (MBR): ESP FAT na primeira
+A imagem `BoLinux.img` é um disco UEFI (GPT): ESP FAT na primeira
 partição e um volume UltraFS com todo o sistema na segunda. O BoIniciar,
 o bootloader próprio do BoLinux, lê o kernel diretamente do UltraFS.
 
