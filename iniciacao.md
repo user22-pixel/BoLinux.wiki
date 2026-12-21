@@ -7,7 +7,7 @@ etapa, indicando onde cada peça está no projeto.
  Firmware (UEFI/OVMF)
         │
         ▼
- BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.13.2026"
+ BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.14.2026"
         │                 lê /inicio/vmlinuz do UltraFS
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -34,7 +34,7 @@ Configuração em `bootloader/boiniciar/boiniciar.conf` (copiada para
 - O BoIniciar procura o volume UltraFS, monta-o somente para leitura e lê
   o kernel e a configuração diretamente dele.
 - O menu reproduz o menu clássico do SYSLINUX e exibe o título `BoLinux`
-  e uma única entrada visível: `BoLinux v0.2 Build 0.13.2026`, que é
+  e uma única entrada visível: `BoLinux v0.2 Build 0.14.2026`, que é
   apenas informativa e desativada.
 - A entrada real de boot fica oculta e é iniciada após 3 segundos fixos.
   A contagem é absoluta: nenhuma tecla a cancela.
