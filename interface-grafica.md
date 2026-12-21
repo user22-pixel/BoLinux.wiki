@@ -49,7 +49,9 @@ fazer ao fechar.
   `s` confirma; `n`, ESC ou Alt Gr cancelam. O comando `sair` e a tecla
   Alt Gr fecham direto. O console de texto volta intacto.
 - O ponteiro do mouse é uma bolinha branca com contorno preto, para ser
-  visível sobre qualquer fundo.
+  visível sobre qualquer fundo. O fundo sob ele é salvo e restaurado uma
+  única vez por lote de pacotes (restaurar a cada pacote deixava o
+  arrasto da janela tremido).
 - O desenho é incremental: cada célula de texto só é redesenhada quando
   muda; ao mover/redimensionar, só as sobras da área antiga são apagadas.
   Nada pisca.
@@ -90,8 +92,15 @@ nativa do kernel) por um teclado virtual (`uinput`). No console serial
 - Teclado chega no modo `K_MEDIUMRAW` (keycodes do kernel, bit `0x80` no
   soltar) e é traduzido para ASCII/sequências de terminal (teclado US, com
   Shift, Caps Lock, Ctrl e setas).
-- Mouse: o driver do kernel cuida do PS/2 do QEMU e o `sergra` lê os
-  pacotes de 3 bytes em `/dis/input/mice` (`mousedev`).
+- Mouse: o driver do kernel cuida do PS/2 do QEMU e do touchpad I2C-HID do
+  notebook, e o `sergra` lê os pacotes em `/dis/input/mice` (`mousedev`).
+- O ponteiro tem aceleração: deslocamentos pequenos (touchpad) são
+  multiplicados por 2, médios por 3 e grandes por 4.
+- A fila do mouse é drenada antes de desenhar: um redesenho por lote de
+  pacotes, com o ponteiro na posição final.
+- Arrastar a janela não redesenha o conteúdo: os pixels já desenhados são
+  deslocados com um blit no framebuffer (`grafica_copiar`) e só a moldura
+  e as sobras são repintadas.
 - O laço usa `select()` para atender teclado, mouse e pty ao mesmo tempo.
 - Alt Gr é lido como `KEY_RIGHTALT` (keycode 100; a sequência AT `E0 38`
   também é aceita) e fecha a janela.

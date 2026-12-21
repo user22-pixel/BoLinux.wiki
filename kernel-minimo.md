@@ -23,11 +23,11 @@ A compilação é **fora da árvore** (`make O=build/kernel`), então
 | Consoles | `TTY`, `VT`, `VT_CONSOLE`, `SERIAL_8250`, `SERIAL_8250_CONSOLE` | Console de vídeo (tty1) e serial (ttyS0). |
 | Gráfico | `FB`, `FB_EFI`, `FRAMEBUFFER_CONSOLE`, `FB_DEVICE` | Console gráfico e tela do `sergra` pelo framebuffer da UEFI (`/dev/fb0`). |
 | Teclado | `INPUT`, `INPUT_KEYBOARD`, `KEYBOARD_ATKBD` | Teclado do console. |
-| Mouse | `INPUT_MOUSE`, `MOUSE_PS2`, `INPUT_MOUSEDEV` | Mouse PS/2 do QEMU entregue em `/dev/input/mice`. |
+| Mouse e touchpad | `INPUT_MOUSE`, `MOUSE_PS2`, `INPUT_MOUSEDEV`, `X86_INTEL_LPSS`, `I2C`, `I2C_DESIGNWARE_PLATFORM`, `PINCTRL_TIGERLAKE`, `I2C_HID`, `I2C_HID_ACPI`, `HID_MULTITOUCH` | Mouse PS/2 do QEMU e touchpad I2C-HID de notebooks Intel entregues em `/dev/input/mice`. |
 | Execução | `BINFMT_ELF`, `BINFMT_SCRIPT` | Rodar os programas ELF do BoLinux. |
 | Disco e UltraFS | `BLOCK`, `ATA`, `ATA_PIIX`, `SATA_AHCI`, `SCSI`, `BLK_DEV_SD`, `NVME_CORE`, `BLK_DEV_NVME`, `ULTRAFS_FS` | Discos IDE, SATA e NVMe (QEMU, VirtualBox, notebooks) e raiz UltraFS. |
 | UEFI | `EFI`, `EFI_STUB`, `FB`, `FB_EFI`, `FRAMEBUFFER_CONSOLE` | Boot pelo BoIniciar e console no framebuffer da UEFI. |
-| USB | `USB`, `XHCI/EHCI/OHCI/UHCI_HCD`, `USB_STORAGE`, `USB_UAS`, `HID`, `USB_HID` | Boot de pendrive em máquinas reais (inclui pendrives USB 3.0 com UAS). |
+| USB | `USB`, `XHCI/EHCI/OHCI/UHCI_HCD`, `USB_STORAGE`, `USB_UAS`, `HID`, `USB_HID`, `PCI_MSI` | Boot de pendrive em máquinas reais (inclui pendrives USB 3.0 com UAS); o xHCI moderno precisa de MSI/MSI-X. |
 | Sistemas de arquivos | `PROC_FS`, `DEVTMPFS`, `DEVTMPFS_MOUNT`, `SYSFS`, `SHMEM`, `TMPFS` | `/info`, `/dis` e a raiz em RAM no modo ao vivo. |
 | Desligar/reiniciar | `ACPI`, `PCI` | `desligar` e `reiniciar`. |
 | Rede | `NET`, `INET`, `PACKET`, `UNIX`, `IP_PNP`, `IP_PNP_DHCP`, `E1000`, `E1000E`, `8139TOO`, `PCNET32`, `NE2K_PCI`, `VIRTIO_NET` | Pilha TCP/IP com endereço por DHCP; placas de QEMU, VirtualBox (e1000/PCnet) e Limbo (NE2000/PCnet/RTL8139). |
@@ -47,6 +47,10 @@ A compilação é **fora da árvore** (`make O=build/kernel`), então
 - **`/dev` montado pelo kernel:** `DEVTMPFS_MOUNT` faz o kernel montar o
   `devtmpfs` em `/dev`; o init move essa montagem para `/dis` para manter
   os nomes em português.
+- **DHCP só com cabo conectado:** `carrier_timeout=10` na linha de comando
+  do kernel; se não houver portadora (cabo fora), o `ipconfig.c` do kernel
+  pula a configuração de rede em vez de esperar os tempos de repetição do
+  DHCP antes de montar a raiz.
 
 ## O kernel na imagem
 
