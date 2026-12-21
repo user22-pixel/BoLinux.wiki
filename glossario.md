@@ -113,6 +113,6 @@ Termos usados na documentação e no sistema BoLinux.
 | **`compilar.sh`** | Script que compila tudo e gera o `BoLinux.img`. |
 | **`UltraFS`** | Sistema de arquivos próprio do BoLinux (assinatura `ULTRAFS`, journal, CRC32C, extensões). |
 | **`BoLinux.img`** | Imagem ao vivo gerada na compilação: um único volume UltraFS no tamanho exato. |
-| **`disco-instalacao.img`** | Segundo disco do QEMU (64 MiB), persistente, para testar o instalador. |
+| **`disco-instalacao.img`** | Segundo disco do QEMU (1 GiB), persistente, para testar o instalador. |
 | **`objcopy`** | Converte o ELF ligado do BoIniciar em imagem PE/COFF da UEFI. |
 

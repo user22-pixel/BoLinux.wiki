@@ -9,7 +9,7 @@ Veja [visao-geral.md](visao-geral.md).
 
 ## Qual é a versão atual?
 
-**BoLinux v0.2 - Build 0.11.2026**. A versão fica em
+**BoLinux v0.2 - Build 0.12.2026**. A versão fica em
 `sistema/biblioteca/versao.h` e aparece no menu do bootloader, na tela do
 init, no shell e na documentação.
 

@@ -38,7 +38,7 @@ formato = 1
 
 [repositorio]
 nome = principal
-url = https://github.com/user22-pixel/BoLinux-Gerenciador-de-Pacotes/releases/download/v0.1
+url = https://github.com/user22-pixel/BoLinux-Gerenciador-de-Pacotes/releases/download/BoLinux
 chave = /configuracoes/principal.publica.pem
 ```
 
@@ -64,7 +64,7 @@ formato = 1
 [pacote]
 nome = bolsh
 versao = 0.2.0
-build = 0.11.2026
+build = 0.12.2026
 arquitetura = x86_64
 descricao = Shell interativo do BoLinux
 dependencia = libbo >= 0.2.0
@@ -95,21 +95,17 @@ sha256 = ...
 
 ## Pacotes do sistema
 
-O sistema é dividido em pacotes reais por componente, gerados por
-`./gerar-pacotes.sh` a partir de `build/arvore`:
+O sistema é empacotado como um **único pacote geral** (`bolinux`), gerado
+por `./gerar-pacotes.sh` a partir de `build/arvore`:
 
 | Pacote | Conteúdo |
 | --- | --- |
-| `bolinux-nucleo` | Kernel Linux 7.3.9-BoLinux (`/inicio/vmlinuz`). |
-| `bolinux-boot` | Bootloader `BoIniciar.efi` e `boiniciar.conf`. |
-| `bolinux-base` | Init, carregador dinâmico, libc, identidade e configurações base. |
-| `bolinux-bolsh` | Shell `bolsh` (depende do base). |
-| `bolinux-sergra` | Servidor gráfico `sergra` (depende do bolsh). |
-| `bolinux-boinstall` | Instalador `boinstall` e `ultrafs-expandir`. |
-| `bolinux-rede` | Rede, HTTPS e suporte a `.bop`. |
+| `bolinux` | Sistema BoLinux completo: kernel, bootloader, init, bibliotecas, shell, servidor gráfico, instalador, rede e configurações. |
 
-Cada pacote tem o seu manifesto em `[pacote]`/`[arquivo]` e é listado
-separadamente pelo `bop listar`.
+O pacote tem o seu manifesto em `[pacote]`/`[arquivo]` (um `[arquivo]` por
+arquivo do sistema) e é listado pelo `bop listar`. Ele fornece os antigos
+nomes de componente (`kernel`, `bootloader`, `sistema-base`, `shell`,
+`grafico`, `instalador`, `rede` e `pacotes`), sem depender de nenhum outro.
 
 O índice lista **todos** os pacotes do repositório, sem limite fixo - inclusive
 builds anteriores, como os pacotes completos `0.7`, `0.8` e `0.9.2026`. Nenhum
@@ -128,7 +124,7 @@ Campos de cada `[pacote]` no índice:
 | --- | --- | --- |
 | `nome` | sim | Nome do pacote. |
 | `versao` | sim | Versão (comparável por partes: `0.2 < 0.10`). |
-| `build` | não | Identidade da compilação (ex.: `0.11.2026`). |
+| `build` | não | Identidade da compilação (ex.: `0.12.2026`). |
 | `arquitetura` | sim | `x86_64`, `qualquer` etc. |
 | `descricao` | não | Descrição curta. |
 | `data` | não | Data de publicação (ISO 8601, UTC). |
@@ -153,7 +149,9 @@ O fluxo do `bop listar` / `bop instalar <n>`:
 3. Baixa `indice.bop.assinatura` (guardada junto do índice no cache) e
    valida a assinatura Ed25519 com a chave pública. Assinatura inválida →
    índice e assinatura descartados.
-4. Percorre o índice (numeração na ordem dele) e lista/filtra pacotes.
+4. Percorre o índice e ordena do mais novo para o mais velho (por nome,
+   versão e build): **o número 1 é sempre o pacote mais novo**, os mais
+   velhos ficam abaixo. A mesma ordem vale para o `bop instalar <n>`.
 5. Na instalação:
    - se o `.bop` já está no cache com o SHA-256 do índice, usa o arquivo
      local sem baixar de novo;

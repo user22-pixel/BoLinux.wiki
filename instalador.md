@@ -73,7 +73,7 @@ boinstall --automatico /dev/sdb
 
 ## Testando a instalação no QEMU
 
-O `rodar.sh` anexa um segundo disco (`disco-instalacao.img`, 64 MiB) justamente para isso:
+O `rodar.sh` anexa um segundo disco (`disco-instalacao.img`, 1 GiB) justamente para isso:
 
 - o arquivo é criado **apenas uma vez** - se já existir, nunca é apagado,
   recriado ou redimensionado;

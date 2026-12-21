@@ -42,6 +42,23 @@ O `compilar.sh` executa as seguintes etapas:
    quanto por `dd` em pendrive/hardware real. Nenhum pacote é embutido:
    o repositório é acessado pela internet.
 
+## Garantia de conteúdo atualizado
+
+Ao terminar com sucesso, o `compilar.sh` grava `build/.compilado` com a data
+da compilação (e o remove no início de cada execução). Com isso:
+
+- `gerar-pacotes.sh` **se recusa a empacotar** se qualquer fonte do sistema
+  for mais nova que a última compilação, e confere que o pacote contém
+  exatamente todos os arquivos de `build/arvore`;
+- `rodar.sh` **avisa** quando a imagem pode estar desatualizada em relação às
+  fontes.
+
+A verificação fica em `verificar-atualizado.sh`, que lista as fontes que
+influenciam o sistema compilado (`sistema/`, `raiz/`, `bootloader/`,
+fragmento do kernel, `BoIniciar/`, `UltraFS/` e `linux-7.3.9/`). Assim nenhum
+pacote ou imagem antiga é usado por engano: sempre execute `./compilar.sh`
+antes de gerar pacotes ou de testar o sistema.
+
 ## Configuração do kernel
 
 O kernel parte de `make tinyconfig` e recebe o fragmento

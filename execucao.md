@@ -31,7 +31,7 @@ qemu-system-x86_64 \
 | `-nic user,model=e1000` | Placa de rede virtual; o kernel recebe endereço por DHCP (10.0.2.15 na rede do QEMU). |
 | `-nographic` | Console serial no terminal atual (sem janela gráfica). |
 
-O `disco-instalacao.img` (64 MiB) é criado apenas uma vez: se já existir,
+O `disco-instalacao.img` (1 GiB) é criado apenas uma vez: se já existir,
 o `rodar.sh` nunca o apaga, recria ou redimensiona - o sistema instalado
 nele sobrevive entre execuções.
 
@@ -194,7 +194,7 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.2 Build 0.11.2026
+BoLinux v0.2 Build 0.12.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#
