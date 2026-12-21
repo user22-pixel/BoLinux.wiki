@@ -22,6 +22,12 @@ comando `sair` passa a existir.
   UEFI deixou pronto (`/dev/fb0`, `efifb`), na resolução do firmware
   (ex.: 1280×800 no OVMF do QEMU) e no formato de pixel informado pelo
   driver (32 ou 16 bits). Nada de VGA/BIOS.
+- O desenho não vai direto ao framebuffer: a `libgrafica` mantém uma
+  sombra da tela em RAM comum e, ao fim de cada lote de eventos, copia só
+  o retângulo alterado para o framebuffer (escrita sequencial, sem
+  leitura). Em hardware real o framebuffer da UEFI é memória não
+  cacheada - ler ou escrever pixel a pixel direto nele deixava o arrasto
+  da janela lentíssimo; com a sombra o comportamento é o mesmo do QEMU.
 - Enquanto desenha, o terminal fica em `KD_GRAPHICS`: o console não
   escreve no framebuffer (sem texto nem cursor piscando por cima da
   janela).
@@ -61,6 +67,8 @@ fazer ao fechar.
 A saída do `bolsh` é interpretada por `emulador.c`:
 
 - grade com histórico, rolagem, `\n`, `\r`, `\b`, `\t`;
+- quebra de linha na largura visível da janela, com a quebra pendente na
+  última coluna (como nos terminais de verdade);
 - sequências `ESC [ ...` de posicionamento e apagamento;
 - texto UTF-8: decodifica code points Unicode (inclusive quando um
   caractere chega dividido entre duas leituras);
@@ -82,10 +90,10 @@ O emulador guarda histórico (até 200 linhas) e a janela permite voltar nele:
 - Enquanto você rola para cima, a saída nova não puxa a tela de volta; ao
   descer até o fim, a janela volta a acompanhar a saída automaticamente.
 
-No console de texto (tty1), a roda do mouse também rola: o auxiliar
-`rodamouse` lê a roda e injeta **Shift + Page Up / Page Down** (a rolagem
-nativa do kernel) por um teclado virtual (`uinput`). No console serial
-(ttyS0), o histórico fica no terminal do anfitrião.
+No console de texto (tty1), a roda do mouse também rola: o `rodamouse`
+(parte do `/iniciar`) lê a roda e injeta **Shift + Page Up / Page Down** (a
+rolagem nativa do kernel) por um teclado virtual (`uinput`). No console
+serial (ttyS0), o histórico fica no terminal do anfitrião.
 
 ## Teclado e mouse
 
@@ -99,8 +107,8 @@ nativa do kernel) por um teclado virtual (`uinput`). No console serial
 - A fila do mouse é drenada antes de desenhar: um redesenho por lote de
   pacotes, com o ponteiro na posição final.
 - Arrastar a janela não redesenha o conteúdo: os pixels já desenhados são
-  deslocados com um blit no framebuffer (`grafica_copiar`) e só a moldura
-  e as sobras são repintadas.
+  deslocados com um blit na sombra em RAM (`grafica_copiar`), só a moldura
+  e as sobras são repintadas, e o resultado chega ao framebuffer de uma vez.
 - O laço usa `select()` para atender teclado, mouse e pty ao mesmo tempo.
 - Alt Gr é lido como `KEY_RIGHTALT` (keycode 100; a sequência AT `E0 38`
   também é aceita) e fecha a janela.

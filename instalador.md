@@ -43,7 +43,7 @@ Menu de terminal monocromático (sem cores), no estilo do archinstall:
    a usar `root=/dev/sdX2` (a segunda partição) e `rw`. No boot, o
    BoIniciar troca o `root=` pelo `PARTUUID` da partição onde achou o
    UltraFS.
-5. **Expande o UltraFS** para toda a partição (`ultrafs-expandir`), para o
+5. **Expande o UltraFS** para toda a partição (`ultra`), para o
    sistema usar todo o espaço do disco em vez de ficar no tamanho exato
    da imagem.
 

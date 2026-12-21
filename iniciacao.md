@@ -7,7 +7,7 @@ etapa, indicando onde cada peça está no projeto.
  Firmware (UEFI/OVMF)
         │
         ▼
- BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.15.2026"
+ BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.16.2026"
         │                 lê /inicio/vmlinuz do UltraFS
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -34,11 +34,14 @@ Configuração em `bootloader/boiniciar/boiniciar.conf` (copiada para
 - O BoIniciar procura o volume UltraFS, monta-o somente para leitura e lê
   o kernel e a configuração diretamente dele.
 - O menu reproduz o menu clássico do SYSLINUX e exibe o título `BoLinux`
-  e uma única entrada visível: `BoLinux v0.2 Build 0.15.2026`, que é
+  e uma única entrada visível: `BoLinux v0.2 Build 0.16.2026`, que é
   apenas informativa e desativada.
 - A entrada real de boot fica oculta e é iniciada após 3 segundos fixos.
-  A contagem é absoluta: nenhuma tecla a cancela.
+  A contagem é absoluta e não aparece na tela: nenhuma tecla a cancela.
 - Esc e Tab não têm efeito (sem prompt e sem edição da linha de boot).
+- Na tela aparece somente o menu azul. O diagnóstico fica na serial e no
+  `BOINICIAR.LOG` da ESP; só uma falha exibe mensagem na tela, com o
+  código de erro.
 
 Detalhes: [arquitetura.md](arquitetura.md#bootloader-boiniciar) e
 `BoIniciar/docs/`.
@@ -48,13 +51,13 @@ Detalhes: [arquitetura.md](arquitetura.md#bootloader-boiniciar) e
 O kernel é carregado de `/inicio/vmlinuz` com a linha de comando:
 
 ```
-console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=ultrafs ro rootwait=15 ip=dhcp init=/iniciar
+console=tty0 console=ttyS0,115200 quiet loglevel=3 root=/dev/sda rootfstype=ultrafs ro rootwait=15 ip=dhcp init=/iniciar
 ```
 
 | Parâmetro | Efeito |
 | --- | --- |
 | `console=tty0 console=ttyS0,115200` | Mensagens no vídeo e na serial; o último console vira o principal. |
-| `quiet` | Suprime mensagens informativas (avisos e erros continuam). |
+| `quiet loglevel=3` | Silencia o kernel: só emergências (panic) aparecem na tela. Avisos e erros de hardware (ACPI etc.) ficam apenas no `dmesg`. |
 | `root=/dev/sda rootfstype=ultrafs ro` | A raiz é o UltraFS, montada somente leitura. O BoIniciar substitui `root=` por `PARTUUID=` da partição onde achou o UltraFS (o texto do conf é só o padrão). |
 | `rootwait=15` | Espera o disco aparecer antes de montar a raiz. |
 | `ip=dhcp` | O kernel configura a rede por DHCP. |
@@ -74,7 +77,7 @@ Código em `sistema/init/init.c`. Ao assumir:
 2. Ignora `SIGINT`, `SIGTERM`, `SIGHUP` e `SIGQUIT` - o PID 1 não deve
    ser interrompido pelo terminal.
 3. Define o nome da máquina como `BoLinux`.
-4. Exibe a identificação da distribuição.
+4. Exibe a única mensagem do boot: `Configurando o 7.3.9-BoLinux`.
 5. Prepara os sistemas de arquivos:
    - cria `/dis` e `/info`;
    - move o `devtmpfs` montado pelo kernel em `/dev` para `/dis`

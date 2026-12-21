@@ -27,7 +27,7 @@ existem **somente na internet**: nada fica embutido na imagem.
      (o padrão é o da rede do QEMU em modo usuário);
   3. o padrão `10.0.2.3`.
 - Faz GET HTTP e HTTPS, com verificação de certificado (OpenSSL, com os
-  certificados de `/configuracoes/ca-certificados.pem`).
+  certificados de `/configuracoes/ca-certificados.cert`).
 
 ## Repositórios
 
@@ -39,7 +39,7 @@ formato = 1
 [repositorio]
 nome = principal
 url = https://github.com/user22-pixel/BoLinux-Gerenciador-de-Pacotes/releases/download/BoLinux
-chave = /configuracoes/principal.publica.pem
+chave = /configuracoes/principal.publica.chave
 ```
 
 - `url`: endereço base do repositório (índice e pacotes).
@@ -64,7 +64,7 @@ formato = 1
 [pacote]
 nome = bolsh
 versao = 0.2.0
-build = 0.15.2026
+build = 0.16.2026
 arquitetura = x86_64
 descricao = Shell interativo do BoLinux
 dependencia = libbo >= 0.2.0
@@ -124,7 +124,7 @@ Campos de cada `[pacote]` no índice:
 | --- | --- | --- |
 | `nome` | sim | Nome do pacote. |
 | `versao` | sim | Versão (comparável por partes: `0.2 < 0.10`). |
-| `build` | não | Identidade da compilação (ex.: `0.15.2026`). |
+| `build` | não | Identidade da compilação (ex.: `0.16.2026`). |
 | `arquitetura` | sim | `x86_64`, `qualquer` etc. |
 | `descricao` | não | Descrição curta. |
 | `data` | não | Data de publicação (ISO 8601, UTC). |
@@ -192,6 +192,6 @@ e os hashes internos garantem cada arquivo.
 | Rede em espaço de usuário | `sistema/biblioteca/rede.c/.h` → `librede.bib` |
 | Pacotes `.bop` e assinaturas | `sistema/biblioteca/pacote.c/.h` → `libpacote.bib` |
 | Comando `bop` | `sistema/bolsh/comandos/bop.c` |
-| Catálogo e chave pública | `raiz/configuracoes/catalogo.bop`, `principal.publica.pem` |
+| Catálogo e chave pública | `raiz/configuracoes/catalogo.bop`, `principal.publica.chave` |
 | Ferramentas do repositório | `BoLinux-Gerenciador-de-Pacotes/` |
 | Formato detalhado | `BoLinux-Gerenciador-de-Pacotes/docs/formato-pacote.md` e `formato-indice.md` |

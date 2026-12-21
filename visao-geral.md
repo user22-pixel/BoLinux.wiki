@@ -5,7 +5,7 @@ feita para rodar no QEMU. Ela combina um kernel Linux compilado com uma
 configuração mínima própria com um sistema raiz construído do zero - sem
 `busybox`, sem initramfs e sem shell embutido no kernel.
 
-Versão atual: **BoLinux v0.2 - Build 0.15.2026**.
+Versão atual: **BoLinux v0.2 - Build 0.16.2026**.
 
 ## Identidade
 
@@ -13,7 +13,7 @@ Versão atual: **BoLinux v0.2 - Build 0.15.2026**.
 | --- | --- |
 | Nome | BoLinux |
 | Versão | v0.2 |
-| Build | 0.15.2026 |
+| Build | 0.16.2026 |
 | Kernel | Linux 7.3.9-BoLinux |
 | Arquitetura | x86_64 |
 | Bootloader | BoIniciar (UEFI) |
@@ -72,7 +72,7 @@ e constrói o que dá identidade ao sistema.
 | --- | --- |
 | Kernel | Linux 7.3.9 (código em `linux-7.3.9/`, não modificado) com configuração do BoLinux. |
 | Bootloader | BoIniciar, escrito para o BoLinux. |
-| libc, OpenSSL, zlib, zstd | Upstream, mantendo os nomes originais (`libc.so.6`, `libssl.so.3`...). |
+| libc, OpenSSL, zlib, zstd | Upstream, com a extensão fixa `.bib` aplicada ao SONAME e às referências (`libc.bib`, `libssl.bib`...). |
 | Init, shell, comandos, bibliotecas `.bib` | Escritos para o BoLinux, em português. |
 | Servidor gráfico, instalador | Escritos para o BoLinux. |
 | Formato de pacote `.bop` | Definido pelo BoLinux. |

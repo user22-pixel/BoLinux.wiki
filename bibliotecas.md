@@ -1,9 +1,9 @@
 # Bibliotecas do sistema (`/bib`)
 
 O BoLinux separa o sistema em bibliotecas carregadas em tempo de
-execução. Todas ficam em `/bib` dentro da imagem, e as bibliotecas do
-projeto usam a extensão própria **`.bib`** (`libbo.bib`, `libterminal.bib`
-etc.). Por baixo, são objetos compartilhados ELF comuns.
+execução. Todas ficam em `/bib` dentro da imagem, e **todas** usam a
+extensão própria **`.bib`** (`libbo.bib`, `libc.bib`, `libssl.bib` etc.) -
+nunca `.so.N`. Por baixo, são objetos compartilhados ELF comuns.
 
 ## Por que `.bib`?
 
@@ -11,8 +11,10 @@ etc.). Por baixo, são objetos compartilhados ELF comuns.
   pacotes).
 - Permite trocar a biblioteca na imagem sem recompilar os programas que a
   usam.
-- A `libc.so.6` e as bibliotecas do OpenSSL mantêm os nomes originais do
-  upstream - só o que é do BoLinux recebe `.bib`.
+- É regra fixa: vale para tudo em `/bib`, inclusive as bibliotecas
+  upstream (`libc`, OpenSSL, zlib, zstd). O SONAME e as referências
+  internas (`NEEDED`) também são reescritos para `.bib` por
+  `ferramentas/ajustar-bib.py` durante a compilação.
 
 ## Carregador dinâmico
 
@@ -22,7 +24,7 @@ dinamicamente:
 - o carregador é `/bib/carregador.bib` (o `ld.so` do sistema);
 - os programas são ligados com `rpath /bib`;
 - o init exporta `LD_LIBRARY_PATH=/bib` para as dependências em cadeia
-  (por exemplo `libssl` → `libcrypto` → `libz`).
+  (por exemplo `libssl.bib` → `libcrypto.bib` → `libz.bib`).
 
 ## Bibliotecas do BoLinux
 
@@ -41,17 +43,23 @@ Fontes em `sistema/biblioteca/` (cabeçalhos e implementações) e
 
 ## Bibliotecas upstream
 
+Também instaladas em `/bib` com a extensão fixa `.bib`:
+
 | Biblioteca | Origem |
 | --- | --- |
-| `libc.so.6` | Biblioteca C do sistema. |
-| `libssl.so.3`, `libcrypto.so.3` | TLS e criptografia do OpenSSL. |
-| `libz.so.1`, `libzstd.so.1` | Compressão (dependências do OpenSSL). |
+| `libc.bib` | Biblioteca C do sistema. |
+| `libssl.bib`, `libcrypto.bib` | TLS e criptografia do OpenSSL. |
+| `libz.bib`, `libzstd.bib` | Compressão (dependências do OpenSSL). |
 
 ## Como as bibliotecas são compiladas
 
-O `compilar.sh` compila cada biblioteca como um objeto compartilhado em
-`build/bibliotecas/lib*.bib`, com `-Wl,-soname,lib*.bib`, e as copia para
-`/bib` na imagem junto do carregador e da `libc.so.6`.
+O `compilar.sh` compila cada biblioteca do projeto como um objeto
+compartilhado em `build/bibliotecas/lib*.bib`, com
+`-Wl,-soname,lib*.bib`, e as copia para `/bib` na imagem junto do
+carregador e das bibliotecas upstream. No fim, `ferramentas/ajustar-bib.py`
+reescreve os nomes upstream (`libc.so.6`, `libssl.so.3`, `libz.so.1`...) no
+SONAME e nas referências `NEEDED` de todos os ELFs, para que tudo em `/bib`
+se chame `.bib`.
 
 ```bash
 gcc ... -Wl,-soname,libbolsh.bib \
@@ -64,7 +72,7 @@ gcc ... -Wl,-soname,libbolsh.bib \
 ```
 /bib/
 ├── carregador.bib       carregador dinâmico
-├── libc.so.6            libc (upstream)
+├── libc.bib             libc
 ├── libbo.bib
 ├── libterminal.bib
 ├── libgrafica.bib
@@ -72,8 +80,8 @@ gcc ... -Wl,-soname,libbolsh.bib \
 ├── libbolsh.bib
 ├── librede.bib
 ├── libpacote.bib
-├── libssl.so.3          OpenSSL (upstream)
-├── libcrypto.so.3
-├── libz.so.1
-└── libzstd.so.1
+├── libssl.bib           OpenSSL
+├── libcrypto.bib
+├── libz.bib
+└── libzstd.bib
 ```

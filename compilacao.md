@@ -25,7 +25,7 @@ O `compilar.sh` executa as seguintes etapas:
    bibliotecas do sistema (`sistema/biblioteca/` e módulos do `bolsh`) são
    compiladas como objetos compartilhados em `build/bibliotecas/lib*.bib`
    (extensão própria `.bib`), copiadas para `/bib` na imagem junto do
-   carregador (`carregador.bib`) e da `libc.so.6`.
+   carregador (`carregador.bib`) e da `libc.bib`.
 3. **Compilação do kernel** - configura e compila `linux-7.3.9/` fora da
    árvore, com saída em `build/kernel/`.
 4. **Compilação do bootloader** - compila o `BoIniciar` (`BoIniciar/`)
@@ -91,14 +91,14 @@ O fragmento habilita apenas o essencial:
 O `/inicio/boiniciar.conf` passa ao kernel:
 
 ```
-console=tty0 console=ttyS0,115200 quiet root=/dev/sda rootfstype=ultrafs ro rootwait=15 ip=dhcp init=/iniciar
+console=tty0 console=ttyS0,115200 quiet loglevel=3 root=/dev/sda rootfstype=ultrafs ro rootwait=15 ip=dhcp init=/iniciar
 ```
 
 Ou seja: o UltraFS é montado como sistema raiz, somente leitura, e o
 PID 1 é o `/iniciar` que está nele. No modo ao vivo o init
 copia o sistema para a RAM; no sistema instalado ele remonta a partição
-em leitura e escrita. O `quiet` suprime as mensagens informativas do
-kernel (como a calibração do TSC); avisos e erros continuam aparecendo.
+em leitura e escrita. O `quiet loglevel=3` silencia o kernel: só
+emergências aparecem na tela; avisos e erros (ACPI etc.) ficam no `dmesg`.
 
 Para ver ou alterar a configuração final:
 

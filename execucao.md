@@ -194,7 +194,7 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.2 Build 0.15.2026
+BoLinux v0.2 Build 0.16.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#
@@ -221,8 +221,8 @@ introduzidos em builds futuras.
 
 ## Rolando a tela
 
-- **Console de texto (tty1):** a roda do mouse rola (auxiliar `rodamouse`,
-  que injeta Shift+Page Up/Down); Shift + Page Up / Page Down também rolam
+- **Console de texto (tty1):** a roda do mouse rola (o init injeta
+  Shift+Page Up/Down); Shift + Page Up / Page Down também rolam
   o histórico do console (implementado pelo kernel).
 - **Console serial (ttyS0):** use a rolagem do terminal do seu computador.
 - **Janela do `sergra`:** roda do mouse, Page Up / Page Down e barra de

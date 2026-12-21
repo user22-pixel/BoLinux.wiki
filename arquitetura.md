@@ -11,7 +11,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
  Firmware (UEFI/OVMF)
         │
         ▼
- BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.15.2026"
+ BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.16.2026"
         │                 lê /inicio/vmlinuz do UltraFS
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -21,7 +21,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.2 Build 0.15.2026"
+        │  exibe "BoLinux v0.2 Build 0.16.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
@@ -44,11 +44,14 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
   `root=PARTUUID=...`: o kernel acha a raiz em qualquer disco (SATA, USB,
   NVMe) e em qualquer ordem de enumeração.
 - O menu reproduz a aparência do menu clássico do SYSLINUX (caixa azul,
-  título em ciano, barra de seleção branca e contagem regressiva) e exibe o
-  título `BoLinux` e a entrada visível `BoLinux v0.2 Build 0.15.2026`.
+  título em ciano e barra de seleção branca) e exibe o
+  título `BoLinux` e a entrada visível `BoLinux v0.2 Build 0.16.2026`.
 - A entrada visível é apenas informativa e desativada: Enter não inicia
   nada. A entrada real é oculta e iniciada ao fim da contagem de 3
-  segundos, que é absoluta: nenhuma tecla a cancela.
+  segundos, que é absoluta e não aparece na tela: nenhuma tecla a cancela.
+- Na tela aparece apenas o menu: o diagnóstico vai para a serial e para o
+  `BOINICIAR.LOG` na ESP. Só uma falha mostra mensagem na tela, com o
+  código de erro.
 - Esc e Tab não têm efeito (sem prompt de boot e sem edição da linha).
 - A saída do menu usa o framebuffer da UEFI (GOP) e, quando não há saída
   gráfica, a serial em modo texto ANSI (`tela = texto` na configuração).
@@ -90,7 +93,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
   /programas/sergra
   /programas/boinstall
   /bib/carregador.bib
-  /bib/libc.so.6
+  /bib/libc.bib
   /bib/libbo.bib
   /bib/libterminal.bib
   /bib/libgrafica.bib
@@ -116,7 +119,7 @@ Implementado em `sistema/init/init.c` e executado com `init=/iniciar`:
   sistema, troca a raiz com `pivot_root` e deixa a imagem original em
   `/imagem` somente leitura;
 - define o hostname como `BoLinux`;
-- exibe a identificação da distribuição;
+- exibe a única mensagem do boot (`Configurando o 7.3.9-BoLinux`);
 - abre um shell em cada terminal disponível (`/dis/tty1` e `/dis/ttyS0`);
 - descarta teclas digitadas antes do shell iniciar (`tcflush`), para o
   teclado só responder dentro do `bolsh`;
@@ -127,7 +130,8 @@ Implementado em `sistema/init/init.c` e executado com `init=/iniciar`:
 
 ### Auxiliar: `rodamouse`
 
-Implementado em `sistema/rodamouse/` e iniciado pelo init em segundo plano:
+Faz parte do init (`sistema/init/rodamouse.c`), que o executa em um processo
+filho em segundo plano:
 
 - lê a roda do mouse em `/dis/input/mice` (modo IMPS/2 do `mousedev`),
   limitada a uma rolagem a cada 200 ms;
@@ -171,8 +175,8 @@ sistema (`read`, `write`, `fork`, `execve`, `waitpid`...).
   de assinaturas Ed25519.
 - A extensão `.bib` é própria do BoLinux (biblioteca).
 - Os programas são ligados dinamicamente: o carregador `/bib/carregador.bib`
-  carrega as bibliotecas `.bib` em tempo de execução (a `libc.so.6` é a
-  biblioteca C do upstream e mantém o nome original).
+  carrega as bibliotecas `.bib` em tempo de execução (inclusive a
+  `libc.bib`, renomeada do upstream para a extensão fixa).
 
 ### Rede e pacotes
 
@@ -285,7 +289,7 @@ programa separado `/programas/boinstall`, implementado em
   leitura em `/imagem`) para a segunda partição: o disco recebe o sistema
   padrão, sem as alterações feitas na RAM pelo usuário, e ajusta o
   `/inicio/boiniciar.conf` instalado para `root=/dev/sdX2` e `rw`;
-- depois da cópia, executa `ultrafs-expandir` na partição: o UltraFS
+- depois da cópia, executa `ultra` na partição: o UltraFS
   cresce até ocupar todo o espaço real do disco (na imagem ele tem o
   tamanho exato do conteúdo);
 - pede confirmação antes de qualquer escrita e nunca aceita o disco em
@@ -340,7 +344,7 @@ inglês:
 - Sem login/multiusuário: o usuário `super` entra direto no shell.
 - Sem pipes, redirecionamento ou variáveis de ambiente no shell.
 - As bibliotecas usam o formato ELF do glibc: o carregador e a
-  `libc.so.6` ficam em `/bib` junto das bibliotecas `.bib`.
+  `libc.bib` ficam em `/bib` junto das bibliotecas `.bib`.
 - Sem interface gráfica (apenas consoles de texto).
 - O UltraFS guarda permissões Unix e links simbólicos; o driver da v0.2
   não oferece mmap de escrita, ACLs nem xattrs (o `/dis` é devtmpfs em

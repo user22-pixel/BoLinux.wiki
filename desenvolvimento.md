@@ -36,8 +36,8 @@ programas, árvore raiz e imagem são refeitos a cada execução.
 
 - **Tudo em português:** nomes de arquivos do sistema, mensagens,
   comandos, comentários e documentação. Só o que vem do upstream mantém o
-  inglês (kernel) e nomes de bibliotecas originais
-  (`libc.so.6`, `libssl.so.3`).
+  inglês (kernel); bibliotecas usam sempre a extensão `.bib`
+  (`libc.bib`, `libssl.bib`).
 - **Um comando por arquivo:** cada comando interno do shell tem seu
   `.c` em `sistema/bolsh/comandos/`.
 - **Módulos com cabeçalho:** bibliotecas expõem `nome.h` + `nome.c`.

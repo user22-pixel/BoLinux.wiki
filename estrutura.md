@@ -31,16 +31,20 @@ BoLinux/
 │   ├── testes/                   Testes unitários e de ponta a ponta
 │   └── docs/                     Formato, journal, ferramentas, kernel
 │
+├── ferramentas/
+│   └── ajustar-bib.py            Extensão fixa .bib para as bibliotecas upstream
+│
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/               Fontes das bibliotecas do sistema (.bib)
-│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.2 Build 0.15.2026
+│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.2 Build 0.16.2026
 │   │   ├── terminal.h/.c         libterminal: modo bruto e leitura de teclas
 │   │   ├── grafica.h/.c          libgrafica: tela gráfica (framebuffer UEFI)
 │   │   ├── rede.h/.c            librede: endereço local, DNS e HTTP
 │   │   ├── pacote.h/.c          libpacote: pacotes .bop e SHA-256
 │   │   └── disco.h/.c            libdisco: discos, GPT e partições
 │   ├── init/
-│   │   └── init.c                Processo init (PID 1)
+│   │   ├── init.c                Processo init (PID 1)
+│   │   └── rodamouse.c           Roda do mouse no console de texto (uinput)
 │   ├── sergra/
 │   │   ├── sergra.c              Servidor gráfico (terminal do bolsh, mouse, teclado, pty)
 │   │   ├── janela.c / janela.h   Janela comum: moldura, título, X, mover e redimensionar
@@ -63,8 +67,6 @@ BoLinux/
 │           ├── sair.c            sair (encerra a janela do sergra; só dentro dela)
 │           ├── boinstall.c       boinstall (executa /programas/boinstall)
 │           └── bop.c             bop (lista e instala pacotes)
-│   ├── rodamouse/
-│   │   └── rodamouse.c           Roda do mouse no console de texto (uinput)
 │
 ├── raiz/                         Conteúdo do sistema raiz
 │   └── configuracoes/
@@ -114,16 +116,15 @@ partição do disco):
 
 ```
 /                            raiz do BoLinux (UltraFS; em RAM no modo ao vivo)
-├── iniciar                  PID 1 (ELF dinâmico, init=/iniciar)
+├── iniciar                  PID 1 (ELF dinâmico, init=/iniciar; inclui o rodamouse)
 ├── programas/
 │   ├── bolsh                shell interativo (ELF dinâmico)
 │   ├── sergra               servidor gráfico com janela (ELF dinâmico)
 │   ├── boinstall            instalador no disco (ELF dinâmico)
-│   ├── ultrafs-expandir     expande o UltraFS instalado (auxiliar)
-│   └── rodamouse            roda do mouse no console de texto (auxiliar)
+│   └── ultra               expande o UltraFS instalado (auxiliar)
 ├── bib/
 │   ├── carregador.bib       carregador dinâmico (ld.so)
-│   ├── libc.so.6            biblioteca C (upstream, mantém o nome)
+│   ├── libc.bib             biblioteca C (upstream, com extensão .bib)
 │   ├── libbo.bib            identidade da distribuição
 │   ├── libterminal.bib      terminal e teclado
 │   ├── libgrafica.bib       tela gráfica (framebuffer UEFI)
@@ -131,16 +132,16 @@ partição do disco):
 │   ├── libbolsh.bib         tabela e comandos do shell
 │   ├── librede.bib          rede: endereço local, DNS, HTTP e HTTPS
 │   ├── libpacote.bib        pacotes .bop, SHA-256 e assinaturas
-│   ├── libssl.so.3          TLS do OpenSSL (upstream, mantém o nome)
-│   ├── libcrypto.so.3       criptografia do OpenSSL (upstream)
-│   ├── libz.so.1            compressão (dependência do OpenSSL)
-│   └── libzstd.so.1         compressão (dependência do OpenSSL)
+│   ├── libssl.bib           TLS do OpenSSL (upstream, extensão .bib)
+│   ├── libcrypto.bib        criptografia do OpenSSL (upstream)
+│   ├── libz.bib             compressão (dependência do OpenSSL)
+│   └── libzstd.bib          compressão (dependência do OpenSSL)
 ├── configuracoes/
 │   ├── usuarios             super:0:0:Administrador do BoLinux
 │   ├── rede                 servidor-nomes = 10.0.2.3
 │   ├── catalogo.bop         repositórios de pacotes (URL e chave pública)
-│   ├── principal.publica.pem  chave pública do repositório
-│   └── ca-certificados.pem  certificados de segurança para HTTPS
+│   ├── principal.publica.chave  chave pública do repositório
+│   └── ca-certificados.cert  certificados de segurança para HTTPS
 ├── cache/                    índices e pacotes baixados da internet
 ├── inicio/
 │   ├── vmlinuz              kernel lido pelo BoIniciar (o menu do boinstall
