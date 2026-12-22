@@ -49,6 +49,7 @@ Definida em `sistema/bolsh/tabela.c`:
 | `desligar` | Desliga o sistema. |
 | `reiniciar` | Reinicia o sistema. |
 | `sergra -bolsh` | Abre o `bolsh` em uma janela do servidor gráfico. |
+| `arquivos` | Abre o gerenciador de arquivos (só existe dentro da janela do `sergra`). |
 | `sair` | Sai da janela do `sergra` (só existe dentro dela). |
 | `boinstall` | Instalador do BoLinux no disco (menu de terminal). |
 | `bop` | Lista e instala pacotes dos repositórios. |
@@ -62,12 +63,13 @@ subcomandos completos (`bop listar`, `bop instalar`), em vez
 de uma linha só. Não há `ajuda <comando>`: a ajuda é sempre a lista.
 
 Dentro da janela do `sergra`, o comando `sergra` não aparece na lista;
-fora dela, `sair` não aparece. Cada comando só existe onde faz sentido.
+fora dela, `sair` e `arquivos` não aparecem. Cada comando só existe onde
+faz sentido.
 
 ### `limpar`
 
 Limpa a tela e reexibe a identificação da distribuição
-(`BoLinux v0.2 Build 0.16.2026`).
+(`BoLinux v0.2 Build 0.17.2026`).
 
 ### `desligar` / `reiniciar`
 
@@ -91,11 +93,23 @@ encerrado com `Ctrl+A` e depois `X`.
 - Pede ao `sergra` (processo pai) que encerre (`SIGTERM`) e aguarda o
   encerramento da janela. Fora da janela, não faz nada.
 
+### `arquivos`
+
+- Só existe dentro da janela do `sergra` (define `SERGRA_ATIVO`). Fora
+  dela o `bolsh` a trata como comando inexistente e não a cita na ajuda.
+- Executa o programa nativo `/programas/arquivos`, que pede ao `sergra`
+  a janela do gerenciador de arquivos (segunda janela do ambiente).
+- Se o gerenciador já estiver aberto, só traz a janela para frente - não
+  abre uma terceira.
+- Áreas: Sistema (`/`, protegido), Usuário (`/usuario`) e
+  Atualizações (`/cache`). Veja
+  [interface-grafica.md](interface-grafica.md#duas-janelas-o-gerenciador-de-arquivos).
+
 ### `boinstall`
 
 - Executa `/programas/boinstall` com os argumentos dados.
 - Ao sair do instalador, a tela é limpa e a identificação do BoLinux
-  (`BoLinux v0.2 Build 0.16.2026`) volta a aparecer com o prompt.
+  (`BoLinux v0.2 Build 0.17.2026`) volta a aparecer com o prompt.
 - Só funciona no sistema ao vivo (`BoLinux.img`); se o BoLinux já está
   instalado no disco, o comando se recusa a abrir.
 - Veja [instalador.md](instalador.md).
@@ -104,7 +118,7 @@ encerrado com `Ctrl+A` e depois `X`.
 
 | Uso | Efeito |
 | --- | --- |
-| `bop listar` | Baixa o índice assinado do repositório, valida a assinatura e lista os pacotes (numerados), um por linha: número, nome, versão, build (`build 0.16.2026`) e descrição. Arquitetura e data aparecem na confirmação do `bop instalar`. |
+| `bop listar` | Baixa o índice assinado do repositório, valida a assinatura e lista os pacotes (numerados), um por linha: número, nome, versão, build (`build 0.17.2026`) e descrição. Arquitetura e data aparecem na confirmação do `bop instalar`. |
 | `bop instalar <n>` | Instala o pacote de número n (o mesmo número do `bop listar`), mostrando a build e a data/hora (padrão brasileiro) e pedindo confirmação (`s` = sim, `n` = não); usa o pacote do cache quando o hash confere, senão baixa, confere o hash contra o índice, extrai em `/` e oferece reiniciar. |
 
 Um subcomando ausente ou inválido gera a mesma mensagem padrão do shell

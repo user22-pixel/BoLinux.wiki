@@ -36,7 +36,7 @@ BoLinux/
 │
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/               Fontes das bibliotecas do sistema (.bib)
-│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.2 Build 0.16.2026
+│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.2 Build 0.17.2026
 │   │   ├── terminal.h/.c         libterminal: modo bruto e leitura de teclas
 │   │   ├── grafica.h/.c          libgrafica: tela gráfica (framebuffer UEFI)
 │   │   ├── rede.h/.c            librede: endereço local, DNS e HTTP
@@ -46,10 +46,13 @@ BoLinux/
 │   │   ├── init.c                Processo init (PID 1)
 │   │   └── rodamouse.c           Roda do mouse no console de texto (uinput)
 │   ├── sergra/
-│   │   ├── sergra.c              Servidor gráfico (terminal do bolsh, mouse, teclado, pty)
+│   │   ├── sergra.c              Servidor gráfico (janelas, mouse, teclado, pty)
+│   │   ├── arquivos.c / arquivos.h   Gerenciador de arquivos (janela, áreas, navegação)
 │   │   ├── janela.c / janela.h   Janela comum: moldura, título, X, mover e redimensionar
 │   │   ├── emulador.c / emulador.h   Tela de texto da janela (UTF-8 e sequências ANSI)
-│   │   └── fonte.c / fonte.h     Fonte 8x16 do console desenhada na janela
+│   │   └── fonte.c / fonte.h     Fonte 8x16 do console e mapa unicode
+│   ├── arquivos/
+│   │   └── main.c                Programa /programas/arquivos (pede a janela ao sergra)
 │   ├── boinstall/
 │   │   ├── boinstall.c           Instalador no disco (menus e fluxo)
 │   │   ├── menu.c / menu.h       Interface de terminal (menus, avisos, progresso)
@@ -64,6 +67,7 @@ BoLinux/
 │           ├── desligar.c        desligar
 │           ├── reiniciar.c       reiniciar
 │           ├── sergra.c          sergra (executa /programas/sergra -bolsh)
+│           ├── arquivos.c        arquivos (abre o gerenciador; só dentro do sergra)
 │           ├── sair.c            sair (encerra a janela do sergra; só dentro dela)
 │           ├── boinstall.c       boinstall (executa /programas/boinstall)
 │           └── bop.c             bop (lista e instala pacotes)

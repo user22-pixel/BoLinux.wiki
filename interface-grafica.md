@@ -1,9 +1,9 @@
 # Interface gráfica: o `sergra`
 
 O BoLinux não tem servidor X nem DRM. A interface gráfica é o
-**`sergra`**, um servidor gráfico próprio que desenha uma janela na tela
-gráfica (framebuffer da UEFI) e roda o `bolsh` dentro
-dela, em um pseudo-terminal.
+**`sergra`**, um servidor gráfico próprio que desenha janelas na tela
+gráfica (framebuffer da UEFI) e roda o `bolsh` dentro de uma
+delas, em um pseudo-terminal.
 
 ## Como abrir
 
@@ -61,6 +61,56 @@ fazer ao fechar.
 - O desenho é incremental: cada célula de texto só é redesenhada quando
   muda; ao mover/redimensionar, só as sobras da área antiga são apagadas.
   Nada pisca.
+
+## Duas janelas: o gerenciador de arquivos
+
+Dentro do `bolsh` da janela, o comando `arquivos` abre a segunda janela do
+ambiente: o **Arquivos**, gerenciador de arquivos do BoLinux. O programa
+nativo `/programas/arquivos` pede a janela ao `sergra` pelo canal
+`/memoria/sergra-comando`. São no máximo duas janelas:
+
+- a janela fixa do BoLSh;
+- a janela do Arquivos, independente.
+
+Clicar numa janela a traz para primeiro plano; **F1** foca o BoLSh e
+**F2** foca o Arquivos. Fechar o Arquivos (X, `q` ou o comando) não fecha o
+BoLSh, e o BoLSh continua rodando enquanto o Arquivos está na frente.
+
+### Áreas
+
+A barra lateral tem três áreas, todas diretórios reais:
+
+| Área | Diretório | Acesso |
+| --- | --- | --- |
+| Sistema | `/` | Protegida: navegar pelas pastas e ver detalhes. |
+| Usuário | `/usuario` | Arquivos pessoais (0700), independentes do sistema. |
+| Atualizações | `/cache` | Pacotes baixados pelo `bop`; permite excluir arquivos. |
+
+- **Sistema** é protegido: nenhum arquivo da área é aberto - a navegação
+  usa apenas `opendir`/`lstat` (listar e entrar em pastas), sem nenhum
+  caminho de escrita, exclusão, renomeação ou criação.
+- **Usuário** fica em `/usuario`, criado pelo init com permissão `0700`.
+  Nenhum pacote do `bop` contém esse diretório, então atualizações do
+  sistema nunca o substituem nem apagam seus arquivos. No modo ao vivo a
+  área vive na RAM (como todo o sistema); no sistema instalado fica no
+  disco.
+- **Atualizações** mostra o cache de downloads do `bop`
+  (`/cache/<repositório>/*.bop`) com nome, formato e tamanho. A exclusão
+  é feita pelos botões da tela (**Excluir** e depois **Sim**/**Não**),
+  nunca pelo teclado, e só aceita arquivos comuns dentro de `/cache`,
+  validados por `realpath` e removidos com `unlinkat` a partir do
+  descritor da pasta - nunca apaga diretórios nem afeta os programas já
+  instalados.
+
+### Navegação
+
+- **Setas** movem a seleção; **Enter** abre a pasta; **Backspace** volta;
+  **Page Up/Down** e **Home/End** atalham; **Tab** troca de área (ou
+  `1`/`2`/`3`).
+- **Mouse:** clique seleciona; clicar de novo numa pasta a abre; a barra
+  lateral e o botão Excluir também respondem ao mouse.
+- O painel inferior mostra nome, tipo, tamanho, data e formato do item
+  selecionado.
 
 ## Terminal emulado
 
@@ -133,9 +183,12 @@ Tudo isso está no fragmento do kernel - veja [kernel-minimo.md](kernel-minimo.m
 
 | Arquivo | Papel |
 | --- | --- |
-| `sistema/sergra/sergra.c` | Servidor: modo gráfico, pty, teclado, mouse, laço principal. |
+| `sistema/sergra/sergra.c` | Servidor: modo gráfico, pty, teclado, mouse, janelas, laço principal. |
 | `sistema/sergra/janela.c/.h` | Janela comum: moldura, título, X, mover e redimensionar. |
+| `sistema/sergra/arquivos.c/.h` | Gerenciador de arquivos: áreas, navegação, visualizador e proteções. |
 | `sistema/sergra/emulador.c/.h` | Tela de texto da janela (UTF-8 e sequências ANSI). |
-| `sistema/sergra/fonte.c/.h` | Fonte 8x16 do console. |
+| `sistema/sergra/fonte.c/.h` | Fonte 8x16 do console e mapa unicode. |
+| `sistema/arquivos/main.c` | Programa `/programas/arquivos`: pede a janela ao sergra. |
+| `sistema/bolsh/comandos/arquivos.c` | Comando `arquivos` do bolsh (só dentro do sergra). |
 | `sistema/biblioteca/grafica.c/.h` | Tela gráfica pelo framebuffer da UEFI (`libgrafica.bib`). |
 | `sistema/biblioteca/terminal.c/.h` | Modo bruto e teclas (`libterminal.bib`). |
