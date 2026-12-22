@@ -73,7 +73,6 @@ existe dentro da janela), ajuste também a função `ocultar()` em
 2. Adicione a compilação no `compilar.sh` (padrão `-Wl,-soname,lib<nome>.bib`)
    e a cópia para `/bib` na árvore.
 3. Ligue os programas que a usam.
-4. Documente em [bibliotecas.md](bibliotecas.md).
 
 ## Dicas de teste
 

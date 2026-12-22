@@ -36,7 +36,7 @@ BoLinux/
 │
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/               Fontes das bibliotecas do sistema (.bib)
-│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.2 Build 0.17.2026
+│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.2 Build 0.18.2026
 │   │   ├── terminal.h/.c         libterminal: modo bruto e leitura de teclas
 │   │   ├── grafica.h/.c          libgrafica: tela gráfica (framebuffer UEFI)
 │   │   ├── rede.h/.c            librede: endereço local, DNS e HTTP

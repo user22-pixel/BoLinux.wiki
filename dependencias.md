@@ -43,5 +43,4 @@ BoLinux v0.2 a partir do código-fonte.
   necessários.
 - Neste ambiente de desenvolvimento (Puppy 2606 com repositórios Debian
   Trixie) foi necessário reinstalar os headers de desenvolvimento, que
-  estavam registrados no dpkg mas ausentes do sistema. Veja
-  [instalacao.md](instalacao.md).
+  estavam registrados no dpkg mas ausentes do sistema.

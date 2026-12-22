@@ -5,7 +5,7 @@ feita para rodar no QEMU. Ela combina um kernel Linux compilado com uma
 configuração mínima própria com um sistema raiz construído do zero - sem
 `busybox`, sem initramfs e sem shell embutido no kernel.
 
-Versão atual: **BoLinux v0.2 - Build 0.17.2026**.
+Versão atual: **BoLinux v0.2 - Build 0.18.2026**.
 
 ## Identidade
 
@@ -13,7 +13,7 @@ Versão atual: **BoLinux v0.2 - Build 0.17.2026**.
 | --- | --- |
 | Nome | BoLinux |
 | Versão | v0.2 |
-| Build | 0.17.2026 |
+| Build | 0.18.2026 |
 | Kernel | Linux 7.3.9-BoLinux |
 | Arquitetura | x86_64 |
 | Bootloader | BoIniciar (UEFI) |
@@ -83,12 +83,4 @@ e constrói o que dá identidade ao sistema.
 A v0.2 é uma primeira versão real e funcional, não um esboço: inicializa
 no QEMU, tem shell, janela gráfica, instalador e gerenciador de pacotes
 básico. As limitações conhecidas (sem login/multiusuário, sem pipes no
-shell, sem UEFI, entre outras) estão em
-[perguntas-frequentes.md](perguntas-frequentes.md#limitações) e
-[arquitetura.md](arquitetura.md#limitações-conhecidas-da-v01).
-
-## Por onde continuar
-
-- Quer rodar? [compilacao.md](compilacao.md) e [execucao.md](execucao.md).
-- Quer entender? [iniciacao.md](iniciacao.md) e [arquitetura.md](arquitetura.md).
-- Quer mexer no código? [desenvolvimento.md](desenvolvimento.md).
+shell, sem UEFI, entre outras).

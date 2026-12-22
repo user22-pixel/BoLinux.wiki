@@ -63,11 +63,3 @@ O driver fica em `UltraFS/kernel` e é integrado à árvore `linux-7.3.9/`
 por `UltraFS/scripts/integrar-kernel.sh` (feito automaticamente pelo
 `compilar.sh` quando necessário). Ele registra o UltraFS no VFS e reutiliza
 o mesmo núcleo portável das ferramentas.
-
-## Documentação detalhada
-
-- `UltraFS/docs/formato.md` - formato em disco.
-- `UltraFS/docs/journal.md` - journal e recuperação.
-- `UltraFS/docs/arquitetura.md` - camadas do núcleo.
-- `UltraFS/docs/ferramentas.md` - uso das ferramentas.
-- `UltraFS/docs/kernel.md` - driver do kernel.

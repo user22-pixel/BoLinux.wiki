@@ -13,7 +13,7 @@ sistema precisa embutido.
 3. `make olddefconfig` resolve as dependências.
 
 A compilação é **fora da árvore** (`make O=build/kernel`), então
-`linux-7.3.9/` permanece intacto. Veja [compilacao.md](compilacao.md).
+`linux-7.3.9/` permanece intacto.
 
 ## O que o fragmento habilita
 
@@ -21,7 +21,7 @@ A compilação é **fora da árvore** (`make O=build/kernel`), então
 | --- | --- | --- |
 | Plataforma | `64BIT`, `SMP`, `NR_CPUS=4`, `MULTIUSER` | x86_64 com mais de um processador. |
 | Consoles | `TTY`, `VT`, `VT_CONSOLE`, `SERIAL_8250`, `SERIAL_8250_CONSOLE` | Console de vídeo (tty1) e serial (ttyS0). |
-| Gráfico | `FB`, `FB_EFI`, `FRAMEBUFFER_CONSOLE`, `FB_DEVICE` | Console gráfico e tela do `sergra` pelo framebuffer da UEFI (`/dev/fb0`). |
+| Gráfico | `FB`, `FB_EFI`, `FRAMEBUFFER_CONSOLE`, `FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER`, `FB_DEVICE` | Console gráfico e tela do `sergra` pelo framebuffer da UEFI (`/dev/fb0`); o takeover adiado preserva a tela do BoIniciar (mensagem de boot, sem cursor piscando) até o shell escrever nela. |
 | Teclado | `INPUT`, `INPUT_KEYBOARD`, `KEYBOARD_ATKBD` | Teclado do console. |
 | Mouse e touchpad | `INPUT_MOUSE`, `MOUSE_PS2`, `INPUT_MOUSEDEV`, `X86_INTEL_LPSS`, `I2C`, `I2C_DESIGNWARE_PLATFORM`, `PINCTRL_TIGERLAKE`, `I2C_HID`, `I2C_HID_ACPI`, `HID_MULTITOUCH` | Mouse PS/2 do QEMU e touchpad I2C-HID de notebooks Intel entregues em `/dev/input/mice`. |
 | Execução | `BINFMT_ELF`, `BINFMT_SCRIPT` | Rodar os programas ELF do BoLinux. |

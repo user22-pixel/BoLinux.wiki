@@ -177,7 +177,7 @@ O `sergra`:
   `CONFIG_FRAMEBUFFER_CONSOLE` e `CONFIG_FB_DEVICE`, que cria `/dev/fb0`);
 - mouse PS/2 (`CONFIG_MOUSE_PS2` + `CONFIG_INPUT_MOUSEDEV`).
 
-Tudo isso está no fragmento do kernel - veja [kernel-minimo.md](kernel-minimo.md).
+Tudo isso está no fragmento do kernel
 
 ## Código
 

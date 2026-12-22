@@ -5,11 +5,10 @@
 Uma distribuição Linux independente, mínima e modular, em português,
 com kernel Linux de configuração própria e sistema raiz feito do zero
 (init, shell, comandos, bibliotecas, servidor gráfico e instalador).
-Veja [visao-geral.md](visao-geral.md).
 
 ## Qual é a versão atual?
 
-**BoLinux v0.2 - Build 0.17.2026**. A versão fica em
+**BoLinux v0.2 - Build 0.18.2026**. A versão fica em
 `sistema/biblioteca/versao.h` e aparece no menu do bootloader, na tela do
 init, no shell e na documentação.
 
@@ -18,7 +17,7 @@ init, no shell e na documentação.
 Não. A raiz do sistema e a inicialização são UltraFS: o BoIniciar, o
 bootloader próprio do BoLinux, localiza o volume UltraFS pelos protocolos
 de bloco da UEFI e lê o kernel diretamente dele. Nenhuma partição FAT é
-necessária. Veja [ultrafs.md](ultrafs.md) e `BoIniciar/docs/`.
+necessária. 
 
 ## Por que não há initramfs?
 
@@ -48,13 +47,12 @@ firmware UEFI continuam em inglês por serem upstream.
 
 A extensão própria das bibliotecas do BoLinux em `/bib`. Por baixo são
 objetos compartilhados ELF comuns, carregados em tempo de execução pelo
-`carregador.bib`. Veja [bibliotecas.md](bibliotecas.md).
+`carregador.bib`.
 
 ## O que é a extensão `.bop`?
 
 O formato de pacote do BoLinux (manifesto + corpo de arquivos), usado
-pelos repositórios online. Veja [rede-e-pacotes.md](rede-e-pacotes.md).
-
+pelos repositórios online.
 ## O kernel é modificado?
 
 Não. O código em `linux-7.3.9/` fica intacto; só a configuração é do
@@ -73,14 +71,13 @@ Depois de gerada, a imagem roda no QEMU como usuário comum.
 ## As alterações que faço somem ao reiniciar. É bug?
 
 Não: no modo ao vivo o sistema roda na RAM e o `BoLinux.img` nunca é
-gravado. Para persistir, instale no disco com o `boinstall`. Veja
-[modo-ao-vivo.md](modo-ao-vivo.md).
+gravado. Para persistir, instale no disco com o `boinstall`.
 
 ## Como instalo o BoLinux em um disco?
 
 No sistema ao vivo: `boinstall`. Ele particiona, copia o sistema, expande o
 UltraFS para todo o disco e deixa tudo inicializável. Usa GPT (padrão
-UEFI), sem BIOS legado. Veja [instalador.md](instalador.md).
+UEFI), sem BIOS legado.
 
 ## Como saio do QEMU?
 
@@ -91,7 +88,7 @@ saída: `Ctrl+A` e depois `X`. Para o monitor do QEMU: `Ctrl+A` e `C`.
 
 Só a janela do `sergra`, que roda o `bolsh` dentro: `sergra -bolsh`.
 Ela pode ser movida e redimensionada, e fecha com o X, com `sair` ou com
-Alt Gr. Não há servidor X. Veja [interface-grafica.md](interface-grafica.md).
+Alt Gr. Não há servidor X.
 
 ## Como vejo o que passou na tela (rolagem)?
 
@@ -121,8 +118,6 @@ Sim, em qualquer ambiente que emule um PC com firmware **UEFI**:
 O firmware precisa ser UEFI - o BoIniciar é um aplicativo EFI e BIOS
 legado não é suportado. A raiz é encontrada por `PARTUUID`, então o
 BoLinux funciona em qualquer disco (SATA, USB, NVMe) e ordem de boot.
-Passos detalhados em
-[execucao.md](execucao.md#outros-emuladores-e-hipervisores).
 
 ## Tem login/multiusuário?
 
@@ -143,8 +138,7 @@ instalado entre execuções do QEMU.
 
 ## Limitações
 
-Resumo da v0.2 (lista completa em
-[arquitetura.md](arquitetura.md#limitações-conhecidas-da-v02)):
+Resumo da v0.2:
 
 - sem login/multiusuário;
 - sem pipes, redirecionamento ou variáveis no shell;
@@ -155,8 +149,3 @@ Resumo da v0.2 (lista completa em
   instalação); boot UEFI por `/EFI/BOOT/BOOTX64.EFI` e raiz por
   `PARTUUID`;
 - alterações no modo ao vivo somem ao reiniciar (por projeto).
-
-## Como contribuir ou mexer no código?
-
-Leia [desenvolvimento.md](desenvolvimento.md). Os testes rápidos:
-`sudo ./compilar.sh` e `./rodar.sh`.

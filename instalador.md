@@ -92,4 +92,4 @@ e depois reinicie escolhendo o disco instalado no QEMU.
 | `sistema/biblioteca/disco.c/.h` | Discos, GPT e partições (`libdisco.bib`). |
 | `sistema/biblioteca/terminal.c/.h` | Modo bruto e teclas (`libterminal.bib`). |
 
-Veja também [execucao.md](execucao.md#instalando-no-disco-boinstall).
+

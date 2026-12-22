@@ -1,24 +1,17 @@
-# Solução de problemas
-
-Problemas conhecidos e o que fazer. Se o sintoma não estiver aqui, veja a
-página do assunto ([compilacao.md](compilacao.md),
-[execucao.md](execucao.md), [instalador.md](instalador.md),
-[rede-e-pacotes.md](rede-e-pacotes.md), [interface-grafica.md](interface-grafica.md)).
-
 ## Compilação
 
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
-| `Ferramentas ausentes: ...` | Pacote não instalado | Instale as dependências ([instalacao.md](instalacao.md)). |
+| `Ferramentas ausentes: ...` | Pacote não instalado | Instale as dependências. |
 | `precisa ser executado como root` | Falta `sudo` | `sudo ./compilar.sh`. |
 | `losetup: cannot find an unused loop device` | Sem dispositivo de loop livre | Libere loops (`losetup -a` mostra os ocupados) ou reinicie o ambiente. |
-| Erro de headers (`stdio.h` não encontrado) | `libc6-dev` ausente/quebrado | Reinstale os headers ([instalacao.md](instalacao.md)). |
+| Erro de headers (`stdio.h` não encontrado) | `libc6-dev` ausente/quebrado | Reinstale os headers. |
 | Erro ao montar a imagem | Imagem ainda montada | `umount build/montagem` e confira com `losetup -a`. |
 | Compilação muito lenta ou estranha | Configuração antiga do kernel | `rm -rf build BoLinux.img` e recompile do zero. |
 
 > O ambiente de desenvolvimento de referência é um Puppy 2606 com
 > repositórios Debian Trixie, onde foi preciso reinstalar `libc6-dev` e
-> `linux-libc-dev` (veja [instalacao.md](instalacao.md)).
+> `linux-libc-dev`.
 
 ## QEMU / Execução
 
@@ -35,7 +28,7 @@ página do assunto ([compilacao.md](compilacao.md),
 
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
-| Arquivos criados somem ao reiniciar | Modo ao vivo (por projeto) | É esperado: a imagem nunca é gravada. Instale no disco para persistir ([modo-ao-vivo.md](modo-ao-vivo.md)). |
+| Arquivos criados somem ao reiniciar | Modo ao vivo (por projeto) | É esperado: a imagem nunca é gravada. Instale no disco para persistir. |
 | `não foi possível usar a RAM como raiz` | RAM insuficiente no QEMU | Aumente `-m` no `rodar.sh` (ex.: `-m 512M`). O sistema continua da imagem, somente leitura. |
 | Pacote instalado não aparece | Instalado no tmpfs | As alterações só valem até reiniciar; o `bop` avisa. |
 
@@ -43,9 +36,9 @@ página do assunto ([compilacao.md](compilacao.md),
 
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
-| `boinstall` se recusa a abrir | BoLinux já instalado no disco | Use o sistema ao vivo (`BoLinux.img`) ([instalador.md](instalador.md)). |
+| `boinstall` se recusa a abrir | BoLinux já instalado no disco | Use o sistema ao vivo (`BoLinux.img`). |
 | Disco de destino não aparece | Disco em uso | O instalador recusa o disco em execução; escolha outro. |
-| Sistema instalado não inicia | Firmware não encontrou o bootloader | A ESP precisa ter `/EFI/BOOT/BOOTX64.EFI`: reinstale com o `boinstall` ou copie o `BoIniciar.efi` para a ESP ([instalador.md](instalador.md)). |
+| Sistema instalado não inicia | Firmware não encontrou o bootloader | A ESP precisa ter `/EFI/BOOT/BOOTX64.EFI`: reinstale com o `boinstall` ou copie o `BoIniciar.efi` para a ESP. |
 | `disco-instalacao.img` foi apagado | - | Ele é recriado no próximo `rodar.sh`, mas o sistema instalado se perdeu. Nunca o apague manualmente. |
 
 ## Rede e pacotes (`bop`)
@@ -73,7 +66,7 @@ página do assunto ([compilacao.md](compilacao.md),
 
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
-| A VirtualBox não abre a imagem crua | Formato não aceito | Converta: `VBoxManage convertfromraw BoLinux.img BoLinux.vdi --format VDI` ([execucao.md](execucao.md#outros-emuladores-e-hipervisores)). |
+| A VirtualBox não abre a imagem crua | Formato não aceito | Converta: `VBoxManage convertfromraw BoLinux.img BoLinux.vdi --format VDI` 
 | Tela preta ou "FATAL: No bootable medium found" | Firmware sem o BoIniciar ou disco não anexado | Use firmware UEFI com o `BoIniciar.efi` carregado e anexe o disco como IDE ou SATA. |
 | Kernel não encontra a raiz | Imagem crua usada sem instalar, com outro disco à frente | Ao vivo, a raiz é `/dev/sda`: remova outros discos ou deixe o BoLinux como primeiro. Instalado, a raiz vem do `PARTUUID` e qualquer disco serve. |
 | Sem rede na VirtualBox | Modelo de placa não suportado | Use Intel PRO/1000 (e1000), PCnet, RTL8139 ou virtio-net. |

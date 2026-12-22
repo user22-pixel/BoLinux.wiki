@@ -64,7 +64,7 @@ formato = 1
 [pacote]
 nome = bolsh
 versao = 0.2.0
-build = 0.17.2026
+build = 0.18.2026
 arquitetura = x86_64
 descricao = Shell interativo do BoLinux
 dependencia = libbo >= 0.2.0
@@ -124,7 +124,7 @@ Campos de cada `[pacote]` no índice:
 | --- | --- | --- |
 | `nome` | sim | Nome do pacote. |
 | `versao` | sim | Versão (comparável por partes: `0.2 < 0.10`). |
-| `build` | não | Identidade da compilação (ex.: `0.17.2026`). |
+| `build` | não | Identidade da compilação (ex.: `0.18.2026`). |
 | `arquitetura` | sim | `x86_64`, `qualquer` etc. |
 | `descricao` | não | Descrição curta. |
 | `data` | não | Data de publicação (ISO 8601, UTC). |
@@ -194,4 +194,3 @@ e os hashes internos garantem cada arquivo.
 | Comando `bop` | `sistema/bolsh/comandos/bop.c` |
 | Catálogo e chave pública | `raiz/configuracoes/catalogo.bop`, `principal.publica.chave` |
 | Ferramentas do repositório | `BoLinux-Gerenciador-de-Pacotes/` |
-| Formato detalhado | `BoLinux-Gerenciador-de-Pacotes/docs/formato-pacote.md` e `formato-indice.md` |

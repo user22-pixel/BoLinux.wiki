@@ -11,7 +11,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
  Firmware (UEFI/OVMF)
         │
         ▼
- BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.17.2026"
+ BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.18.2026"
         │                 lê /inicio/vmlinuz do UltraFS
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -21,10 +21,10 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
         ▼
  /iniciar  (PID 1)
         │  monta /dis e /info
-        │  exibe "BoLinux v0.2 Build 0.17.2026"
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
+        │  exibe "BoLinux v0.2 Build 0.18.2026"
 ```
 
 ## Componentes
@@ -45,7 +45,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
   NVMe) e em qualquer ordem de enumeração.
 - O menu reproduz a aparência do menu clássico do SYSLINUX (caixa azul,
   título em ciano e barra de seleção branca) e exibe o
-  título `BoLinux` e a entrada visível `BoLinux v0.2 Build 0.17.2026`.
+  título `BoLinux` e a entrada visível `BoLinux v0.2 Build 0.18.2026`.
 - A entrada visível é apenas informativa e desativada: Enter não inicia
   nada. A entrada real é oculta e iniciada ao fim da contagem de 3
   segundos, que é absoluta e não aparece na tela: nenhuma tecla a cancela.
@@ -119,7 +119,6 @@ Implementado em `sistema/init/init.c` e executado com `init=/iniciar`:
   sistema, troca a raiz com `pivot_root` e deixa a imagem original em
   `/imagem` somente leitura;
 - define o hostname como `BoLinux`;
-- exibe a única mensagem do boot (`Configurando o 7.3.9-BoLinux`);
 - abre um shell em cada terminal disponível (`/dis/tty1` e `/dis/ttyS0`);
 - descarta teclas digitadas antes do shell iniciar (`tcflush`), para o
   teclado só responder dentro do `bolsh`;
@@ -150,9 +149,9 @@ sistema (`read`, `write`, `fork`, `execve`, `waitpid`...).
 - laço de leitura de linha com prompt `BoLinux:<diretório>#`, histórico
   (setas ↑/↓) e edição com cursor de texto (setas ←/→, Home/End, Delete);
 - limpa a tela ao iniciar e reexibe a identificação da distribuição;
-- 7 comandos internos (`ajuda`, `limpar`, `desligar`, `reiniciar`,
-  `sergra`, `boinstall`, `bop`), cada um em seu próprio arquivo em
-  `comandos/`;
+- 9 comandos internos (`ajuda`, `limpar`, `desligar`, `reiniciar`,
+  `sergra -bolsh`, `arquivos`, `sair`, `boinstall`, `bop`), cada um em seu
+  próprio arquivo em `comandos/`;
 - apenas nomes em português, sem atalhos em inglês;
 - a tabela e os comandos internos ficam em `/bib/libbolsh.bib`;
 - não há pipes, redirecionamento nem expansão de variáveis nesta versão.

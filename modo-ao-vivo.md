@@ -54,8 +54,7 @@ conf), o BoLinux está instalado no disco:
 O `boinstall` só funciona no sistema **ao vivo**: ele copia o sistema
 padrão (a partição UltraFS da imagem, montada em `/imagem`) e a ESP para o
 disco, sem as alterações feitas na RAM. O disco instalado recebe o sistema original, e
-não o que você mudou na sessão ao vivo. Veja
-[instalador.md](instalador.md).
+não o que você mudou na sessão ao vivo. 
 
 ## Por que dois modos?
 

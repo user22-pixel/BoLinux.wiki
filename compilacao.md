@@ -91,14 +91,20 @@ O fragmento habilita apenas o essencial:
 O `/inicio/boiniciar.conf` passa ao kernel:
 
 ```
-console=tty0 console=ttyS0,115200 quiet loglevel=3 root=/dev/sda rootfstype=ultrafs ro rootwait=15 ip=dhcp init=/iniciar
+console=tty0 console=ttyS0,115200 quiet loglevel=0 vt.global_cursor_default=0 root=/dev/sda rootfstype=ultrafs ro rootwait=15 ip=dhcp carrier_timeout=10 init=/iniciar
 ```
 
 Ou seja: o UltraFS é montado como sistema raiz, somente leitura, e o
 PID 1 é o `/iniciar` que está nele. No modo ao vivo o init
 copia o sistema para a RAM; no sistema instalado ele remonta a partição
-em leitura e escrita. O `quiet loglevel=3` silencia o kernel: só
-emergências aparecem na tela; avisos e erros (ACPI etc.) ficam no `dmesg`.
+em leitura e escrita. O `quiet loglevel=0` silencia o kernel por completo:
+nada aparece na tela; avisos e erros (ACPI etc.) ficam no `dmesg`. O
+`vt.global_cursor_default=0` desliga o cursor piscante dos consoles de
+texto. Com `CONFIG_FRAMEBUFFER_CONSOLE_DEFERRED_TAKEOVER=y`, o console de
+vídeo não redesenha a tela ao assumir o framebuffer: a mensagem
+`Configurando o 7.3.9-BoLinux`, desenhada pelo BoIniciar antes de iniciar
+o kernel, permanece visível até o shell começar - sem instante de tela
+preta com cursor piscando.
 
 Para ver ou alterar a configuração final:
 
@@ -128,8 +134,8 @@ causa da configuração inicial do kernel).
 
 | Sintoma | Causa provável | Solução |
 | --- | --- | --- |
-| `Ferramentas ausentes: ...` | Pacote não instalado | Veja [instalacao.md](instalacao.md). |
+| `Ferramentas ausentes: ...` | Pacote não instalado |
 | `precisa ser executado como root` | Falta `sudo` | `sudo ./compilar.sh`. |
 | `losetup: cannot find an unused loop device` | Sem loop livre | Libere dispositivos ou reinicie o ambiente. |
-| Erro de headers (`stdio.h` não encontrado) | `libc6-dev` ausente/quebrado | Reinstale os headers (veja [instalacao.md](instalacao.md)). |
+| Erro de headers (`stdio.h` não encontrado) | `libc6-dev` ausente/quebrado | Reinstale os headers |
 | Erro ao montar a imagem | Partição ainda montada | `umount build/montagem` e `losetup -a` para conferir. |

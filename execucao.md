@@ -130,7 +130,7 @@ aplicativo de boot da ESP (o caminho padrão `\EFI\BOOT\BOOTX64.EFI` não
 precisa de entrada na NVRAM). O BoIniciar localiza o UltraFS na segunda
 partição e o kernel a monta por `PARTUUID` - o disco não precisa ser o
 primeiro e pode ser USB, SATA ou NVMe. Para instalar no disco interno,
-use o `boinstall` ([instalador.md](instalador.md)); ele grava a mesma
+use o `boinstall`; ele grava a mesma
 estrutura (ESP + UltraFS) no destino.
 
 ### Hardware real testado
@@ -194,7 +194,7 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.2 Build 0.17.2026
+BoLinux v0.2 Build 0.18.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#
@@ -226,7 +226,7 @@ introduzidos em builds futuras.
   o histórico do console (implementado pelo kernel).
 - **Console serial (ttyS0):** use a rolagem do terminal do seu computador.
 - **Janela do `sergra`:** roda do mouse, Page Up / Page Down e barra de
-  rolagem automática - veja [interface-grafica.md](interface-grafica.md).
+  rolagem automática.
 
 ## Instalando no disco (`boinstall`)
 

@@ -10,9 +10,6 @@ sudo apt-get install -y \
     qemu-system-x86 qemu-utils ovmf
 ```
 
-> Em distribuições que não usam apt, instale os pacotes equivalentes
-> descritos em [dependencias.md](dependencias.md).
-
 ## Verificação rápida
 
 ```bash
