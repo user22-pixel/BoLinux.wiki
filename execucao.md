@@ -194,7 +194,7 @@ Ao iniciar você verá (o `bolsh` limpa a tela do init e reexibe a
 identificação):
 
 ```
-BoLinux v0.2 Build 0.18.2026
+BoLinux v0.2 Build 0.19.2026
 Digite "ajuda" para ver os comandos disponíveis.
 
 BoLinux:/#

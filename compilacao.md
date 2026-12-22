@@ -41,6 +41,11 @@ O `compilar.sh` executa as seguintes etapas:
    `BoLinux.img` é um disco UEFI completo (GPT), usado tanto pelo QEMU
    quanto por `dd` em pendrive/hardware real. Nenhum pacote é embutido:
    o repositório é acessado pela internet.
+6. **Geração dos pacotes** - ao final, o `gerar-pacotes.sh` é executado
+   automaticamente: empacota o sistema em `bolinux-<versão>-<build>.bop`,
+   atualiza o índice assinado do repositório e publica os artefatos em
+   `BoLinux-Gerenciador-de-Pacotes/releases/`. Se esse diretório não
+   existir, a etapa é pulada com um aviso e o build do sistema continua.
 
 ## Garantia de conteúdo atualizado
 

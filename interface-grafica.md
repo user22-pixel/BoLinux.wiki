@@ -1,9 +1,10 @@
 # Interface gráfica: o `sergra`
 
-O BoLinux não tem servidor X nem DRM. A interface gráfica é o
-**`sergra`**, um servidor gráfico próprio que desenha janelas na tela
-gráfica (framebuffer da UEFI) e roda o `bolsh` dentro de uma
-delas, em um pseudo-terminal.
+O BoLinux não tem servidor X: a interface gráfica é o **`sergra`**, um
+servidor gráfico e compositor próprio que desenha janelas na tela pelo
+**DRM/KMS** do kernel Linux e roda o `bolsh` dentro de uma delas, em um
+pseudo-terminal. O framebuffer (`/dev/fb0`) continua existindo apenas como
+alternativa de compatibilidade.
 
 ## Como abrir
 
@@ -18,16 +19,21 @@ comando `sair` passa a existir.
 ## O que acontece
 
 - O `sergra` é um programa separado, em `/programas/sergra`.
-- Ele pede a tela à `libgrafica.bib`: usa o framebuffer que o firmware
-  UEFI deixou pronto (`/dev/fb0`, `efifb`), na resolução do firmware
-  (ex.: 1280×800 no OVMF do QEMU) e no formato de pixel informado pelo
-  driver (32 ou 16 bits). Nada de VGA/BIOS.
-- O desenho não vai direto ao framebuffer: a `libgrafica` mantém uma
-  sombra da tela em RAM comum e, ao fim de cada lote de eventos, copia só
-  o retângulo alterado para o framebuffer (escrita sequencial, sem
-  leitura). Em hardware real o framebuffer da UEFI é memória não
-  cacheada - ler ou escrever pixel a pixel direto nele deixava o arrasto
-  da janela lentíssimo; com a sombra o comportamento é o mesmo do QEMU.
+- Ele pede a tela à `libgrafica.bib`, que usa **DRM/KMS**
+  (`/dev/dri/card0`): o kernel detecta a GPU, carrega o driver compatível
+  (i915, amdgpu, nouveau, bochs-drm, virtio_gpu...), inicializa o
+  controlador gráfico e configura a resolução do monitor. A GOP da UEFI só
+  entrega a tela ao kernel no início: o `simpledrm` herda esse framebuffer
+  e o driver real assume em seguida. A `libgrafica` escolhe o monitor
+  conectado, aplica o modo preferido com buffers próprios e apresenta por
+  troca de página. Sem DRM, cai para o framebuffer `/dev/fb0`.
+- O desenho não vai direto ao vídeo: a `libgrafica` mantém uma sombra da
+  tela em RAM comum e, ao fim de cada lote de eventos, copia só o
+  retângulo alterado para o buffer do KMS e o apresenta por troca de
+  página (vblank), com buffer duplo. Em hardware real o framebuffer é
+  memória não cacheada - ler ou escrever pixel a pixel direto nele deixa o
+  arrasto da janela lentíssimo; com a sombra o comportamento é o mesmo do
+  QEMU.
 - Enquanto desenha, o terminal fica em `KD_GRAPHICS`: o console não
   escreve no framebuffer (sem texto nem cursor piscando por cima da
   janela).
@@ -173,7 +179,12 @@ O `sergra`:
 
 ## Dependências do kernel
 
-- framebuffer do console UEFI (`CONFIG_FB`, `CONFIG_FB_EFI`,
+- vídeo DRM/KMS (`CONFIG_DRM`, `CONFIG_DRM_FBDEV_EMULATION`) com os
+  drivers do kernel (`CONFIG_DRM_I915`, `CONFIG_DRM_AMDGPU`,
+  `CONFIG_DRM_NOUVEAU`, `CONFIG_DRM_BOCHS`, `CONFIG_DRM_VIRTIO_GPU`,
+  `CONFIG_DRM_QXL`, `CONFIG_DRM_CIRRUS_QEMU`) e o `simpledrm` para o
+  handoff da GOP;
+- framebuffer de compatibilidade (`CONFIG_FB`, `CONFIG_FB_EFI`,
   `CONFIG_FRAMEBUFFER_CONSOLE` e `CONFIG_FB_DEVICE`, que cria `/dev/fb0`);
 - mouse PS/2 (`CONFIG_MOUSE_PS2` + `CONFIG_INPUT_MOUSEDEV`).
 
@@ -190,5 +201,6 @@ Tudo isso está no fragmento do kernel
 | `sistema/sergra/fonte.c/.h` | Fonte 8x16 do console e mapa unicode. |
 | `sistema/arquivos/main.c` | Programa `/programas/arquivos`: pede a janela ao sergra. |
 | `sistema/bolsh/comandos/arquivos.c` | Comando `arquivos` do bolsh (só dentro do sergra). |
-| `sistema/biblioteca/grafica.c/.h` | Tela gráfica pelo framebuffer da UEFI (`libgrafica.bib`). |
+| `sistema/grafica/drm/grafica.c` | Tela gráfica por DRM/KMS, com fbdev de compatibilidade (`libgrafica.bib`). |
+| `sistema/grafica/` | Bibliotecas gráficas próprias: buffer, render, fonte, texto, entrada, compositor, aceleração e drm. |
 | `sistema/biblioteca/terminal.c/.h` | Modo bruto e teclas (`libterminal.bib`). |

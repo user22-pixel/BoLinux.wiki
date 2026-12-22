@@ -8,7 +8,7 @@ com kernel Linux de configuração própria e sistema raiz feito do zero
 
 ## Qual é a versão atual?
 
-**BoLinux v0.2 - Build 0.18.2026**. A versão fica em
+**BoLinux v0.2 - Build 0.19.2026**. A versão fica em
 `sistema/biblioteca/versao.h` e aparece no menu do bootloader, na tela do
 init, no shell e na documentação.
 

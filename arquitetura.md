@@ -11,7 +11,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
  Firmware (UEFI/OVMF)
         │
         ▼
- BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.18.2026"
+ BoIniciar (UEFI) ─────── menu "BoLinux v0.2 Build 0.19.2026"
         │                 lê /inicio/vmlinuz do UltraFS
         ▼
  Kernel Linux 7.3.9-BoLinux
@@ -24,7 +24,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
         │  abre terminais em tty1 e ttyS0
         ▼
  /programas/bolsh  (shell interativo, um por terminal)
-        │  exibe "BoLinux v0.2 Build 0.18.2026"
+        │  exibe "BoLinux v0.2 Build 0.19.2026"
 ```
 
 ## Componentes
@@ -45,7 +45,7 @@ armazenado diretamente em `BoLinux.img` em diretórios e arquivos comuns.
   NVMe) e em qualquer ordem de enumeração.
 - O menu reproduz a aparência do menu clássico do SYSLINUX (caixa azul,
   título em ciano e barra de seleção branca) e exibe o
-  título `BoLinux` e a entrada visível `BoLinux v0.2 Build 0.18.2026`.
+  título `BoLinux` e a entrada visível `BoLinux v0.2 Build 0.19.2026`.
 - A entrada visível é apenas informativa e desativada: Enter não inicia
   nada. A entrada real é oculta e iniciada ao fim da contagem de 3
   segundos, que é absoluta e não aparece na tela: nenhuma tecla a cancela.

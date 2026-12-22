@@ -32,7 +32,14 @@ dinamicamente:
 | --- | --- |
 | `libbo.bib` | Identidade da distribuição (`versao.c`). |
 | `libterminal.bib` | Modo bruto e leitura de teclas (usada pelo `boinstall` e pelo `sergra`). |
-| `libgrafica.bib` | Tela gráfica pelo framebuffer da UEFI (`/dev/fb0`), usada pelo `sergra`. |
+| `libgrafica.bib` | Tela gráfica por DRM/KMS (`/dev/dri/card0`), com fbdev de compatibilidade, usada pelo `sergra`. |
+| `libbuffer.bib` | Superfícies de imagem ARGB8888 (memória, recorte, cópia, transparência). |
+| `librender.bib` | Rasterização 2D: linhas, formas, gradientes e imagens. |
+| `libfonte.bib` | Carregamento e interpretação de fontes (PSF1/PSF2 e fonte do console). |
+| `libtexto.bib` | Medida e desenho de texto UTF-8, quebra e alinhamento. |
+| `libentrada.bib` | Teclado, mouse e touchpad por evdev, com mousedev de reserva. |
+| `libcompositor.bib` | Composição de superfícies em camadas por região danificada. |
+| `libaceleracao.bib` | Recursos gráficos do sistema (DRM, GPU, scanout, software). |
 | `libdisco.bib` | Discos, GPT e partições (usada pelo `boinstall` e pelo init). |
 | `libbolsh.bib` | Tabela e comandos internos do shell (compilada de `tabela.c` + `comandos/*.c`). |
 | `librede.bib` | Rede em espaço de usuário: IPv4 local, DNS, HTTP e HTTPS (TLS do OpenSSL). |
@@ -76,6 +83,13 @@ gcc ... -Wl,-soname,libbolsh.bib \
 ├── libbo.bib
 ├── libterminal.bib
 ├── libgrafica.bib
+├── libbuffer.bib
+├── librender.bib
+├── libfonte.bib
+├── libtexto.bib
+├── libentrada.bib
+├── libcompositor.bib
+├── libaceleracao.bib
 ├── libdisco.bib
 ├── libbolsh.bib
 ├── librede.bib

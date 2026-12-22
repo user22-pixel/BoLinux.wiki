@@ -36,15 +36,33 @@ BoLinux/
 │
 ├── sistema/                      Código-fonte do sistema BoLinux
 │   ├── biblioteca/               Fontes das bibliotecas do sistema (.bib)
-│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.2 Build 0.18.2026
+│   │   ├── versao.h/.c           libbo: identidade BoLinux v0.2 Build 0.19.2026
 │   │   ├── terminal.h/.c         libterminal: modo bruto e leitura de teclas
-│   │   ├── grafica.h/.c          libgrafica: tela gráfica (framebuffer UEFI)
+│   │   ├── grafica.h             libgrafica: tela gráfica (DRM/KMS)
+│   │   ├── buffer.h              libbuffer: superfícies de imagem
+│   │   ├── render.h              librender: rasterização 2D
+│   │   ├── fonte.h               libfonte: fontes de console (PSF1/PSF2)
+│   │   ├── texto.h               libtexto: texto UTF-8
+│   │   ├── entrada.h             libentrada: teclado, mouse e touchpad (evdev)
+│   │   ├── compositor.h          libcompositor: composição de superfícies
+│   │   ├── aceleracao.h          libaceleracao: recursos gráficos do sistema
 │   │   ├── rede.h/.c            librede: endereço local, DNS e HTTP
 │   │   ├── pacote.h/.c          libpacote: pacotes .bop e SHA-256
 │   │   └── disco.h/.c            libdisco: discos, GPT e partições
 │   ├── init/
 │   │   ├── init.c                Processo init (PID 1)
 │   │   └── rodamouse.c           Roda do mouse no console de texto (uinput)
+│   ├── grafica/                   Bibliotecas gráficas próprias do BoLinux
+│   │   ├── Makefile              Compilação dos testes de cada biblioteca
+│   │   ├── nucleo/drm-uapi.h      Interface mínima do DRM/KMS do kernel
+│   │   ├── drm/grafica.c         libgrafica (DRM/KMS + fbdev)
+│   │   ├── buffer/buffer.c       libbuffer
+│   │   ├── render/render.c       librender
+│   │   ├── fonte/fonte.c         libfonte
+│   │   ├── texto/texto.c         libtexto
+│   │   ├── entrada/entrada.c     libentrada
+│   │   ├── compositor/compositor.c  libcompositor
+│   │   └── aceleracao/aceleracao.c  libaceleracao
 │   ├── sergra/
 │   │   ├── sergra.c              Servidor gráfico (janelas, mouse, teclado, pty)
 │   │   ├── arquivos.c / arquivos.h   Gerenciador de arquivos (janela, áreas, navegação)
